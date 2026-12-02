@@ -124,7 +124,7 @@ export function initRide() {
         .pop() ?? (past ? last.dataset.stop : undefined);
     const a = id ? links.get(id) : undefined;
     marker.style.transform = `translateX(${(a ? Number(a.dataset.x) : home) - home}px)`;
-    if (here) here.textContent = a?.querySelector('text')?.textContent ?? parked;
+    if (here) here.textContent = a?.dataset.here ?? parked;
     for (const [key, link] of links) {
       if (key === id) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');

@@ -24,6 +24,12 @@ const x = (y: number) => Math.round(PAD + ((y - FROM) / (TO - FROM)) * (W - 2 * 
 // Labels alternate above the track where two stops sit too close to share a side.
 const above = new Set(['ibm', 'prodigio-devops', 'modo-ai', 'unir']);
 const yy = (d: string) => `’${d.slice(2, 4)}`;
+// On a phone the map has no labels, so the one beside it names the stop in view with its whole stretch: IBM ’19–’20.
+const stretch = (s: (typeof stations)[number]) => {
+  const from = yy(s.start);
+  const to = s.end ? yy(s.end) : t.now;
+  return `${s.short} ${from === to ? from : `${from}–${to}`}`;
+};
 
 // Each station link is named by its <title> (also the hover tooltip): the visible label first (WCAG 2.5.3), then the stop.
 const stops = stations.map((s, i) => {
@@ -33,6 +39,7 @@ const stops = stations.map((s, i) => {
     x: x(year(s.start)),
     now: i === stations.length - 1,
     label,
+    here: stretch(s),
     aria: `${label}: ${s.org}, ${s.role[locale]}, ${s.years.replace('-', '–')}${s.end ? '' : t.now}`,
   };
 });
@@ -74,7 +81,7 @@ const next = {
     ></path>
   </g>
   {stops.map((s) => (
-    <a href={`${home}#st-${s.id}`} data-station={s.id} data-x={s.x}>
+    <a href={`${home}#st-${s.id}`} data-station={s.id} data-x={s.x} data-here={s.here}>
       <title>{s.aria}</title>
       <circle class="hit" cx={s.x} cy="36" r="17" />
       <g class="ink">
@@ -97,7 +104,7 @@ const next = {
       </text>
     </a>
   ))}
-  <a href={`${home}#st-unir`} data-station="unir" data-x={next.x}>
+  <a href={`${home}#st-unir`} data-station="unir" data-x={next.x} data-here={underConstruction.org}>
     <title>{next.aria}</title>
     <circle class="hit" cx={next.x} cy="36" r="17" />
     <g class="ink">
@@ -121,13 +128,20 @@ const next = {
     <circle cx={now.x} cy="36" r="18.5" fill="none" stroke="#6485a6" stroke-width="4.5"></circle>
   </g>
 </svg>
-<span class="here" data-map-here aria-hidden="true">{now.label}</span>
+<span class="here" data-map-here aria-hidden="true">{now.here}</span>
 
 <style>
 .map {
   width: 100%;
   height: auto;
   overflow: visible;
+}
+/* On its own header row (Base.astro, 48-75rem) the map keeps its desktop size, centred, instead of growing with the
+   width: the sticky header stays one height and the labels stay 15px. */
+@media (min-width: 48.001rem) and (max-width: 75rem) {
+  .map {
+    height: 4.5rem;
+  }
 }
 .here {
   display: none;
@@ -195,7 +209,8 @@ a:focus-visible {
   .here {
     display: block;
     flex: none;
-    min-width: 5.5em;
+    /* As wide as the longest stretch (Prodigio ’20–’23, 8.53em), so the strip beside it never resizes mid-scroll. */
+    min-width: 8.6em;
     font-weight: 800;
     font-size: var(--step--1);
     text-align: end;

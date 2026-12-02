@@ -81,6 +81,20 @@ for (const path of ['/', '/es']) {
     expect(box && box.y + box.height).toBeLessThanOrEqual(844);
     // The years are counted at build time; a recruiter reads them before the button.
     await expect(page.locator('.board .role')).toHaveText(/^\d+ (years in|años en) software/);
+    // The project links on the wall take a 44px tap, though the text is smaller.
+    const short = await page.locator('.ad h3 a, .ad h4 a, .pkgs a').evaluateAll((links) =>
+      links
+        .filter((a) => {
+          a.scrollIntoView({ block: 'center', behavior: 'instant' });
+          const r = a.getBoundingClientRect();
+          const x = r.left + Math.min(r.width / 2, 20);
+          const mid = r.top + r.height / 2;
+          return [mid - 22, mid + 22].some((y) => document.elementFromPoint(x, y)?.closest('a') !== a);
+        })
+        .map((a) => a.textContent?.trim()),
+    );
+    expect(short).toEqual([]);
+
     // The map is a labelless strip here that takes no taps, so Tab skips its stations too.
     for (const tabindex of await page
       .locator('[data-station]')
@@ -142,7 +156,7 @@ test('past the line the marker stays on its last stop, above it the marker is ba
   // A station link names the stop it jumped to, not the one after it.
   const ibm = page.locator('[data-station="ibm"]');
   await ibm.click();
-  await expect(here).toHaveText((await ibm.locator('text').textContent()) ?? '');
+  await expect(here).toHaveText((await ibm.getAttribute('data-here')) ?? '');
 });
 
 test('the line map is one Tab stop: Tab lands on now, the arrow keys ride the line', async ({ page }) => {

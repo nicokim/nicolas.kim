@@ -41,11 +41,11 @@
   scrollbar-color: var(--navy) var(--tan);
 }
 
-/* The sticky line map is taller where it takes its own row (Base.astro), and that row grows with the width.
-   Measured: 134px at 769 wide, 170px at 1200; on a phone 88px at 390, 92px at 320 (the name wraps), 102px at 768. */
+/* The sticky line map is taller where it takes its own row (Base.astro, LineMap.astro keeps it 4.5rem tall there).
+   Measured: 146px from 769 to 1200 wide; on a phone 92px at 320 to 390, 102px at 768. */
 @media (max-width: 75rem) {
   :root {
-    --header: calc(4.35rem + 8.35vw);
+    --header: 9.125rem;
   }
 }
 @media (max-width: 48rem) {

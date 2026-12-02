@@ -696,7 +696,8 @@ const lit = [
   list-style: none;
   display: grid;
   align-content: space-between;
-  gap: 0.6rem;
+  /* Room for each package's 44px tap without overlapping the next one's (see .pkgs a::after). */
+  gap: 1rem;
 }
 .pkgs li {
   display: flex;
@@ -704,14 +705,29 @@ const lit = [
   align-items: baseline;
   gap: 0.15rem 0.6rem;
 }
+/* The project links keep their drawn size but take a 44px tap: they measured 29-35px tall on a phone. Packages sit
+   1rem apart, so each one's tap area stops short of the next. */
 .pkgs a {
+  position: relative;
   font-family: var(--font-display);
   font-size: var(--step-1);
   overflow-wrap: anywhere;
 }
+.pkgs a::after {
+  content: "";
+  position: absolute;
+  inset: -0.4rem -0.25rem;
+}
 .ad h3 a,
 .ad h4 a {
+  position: relative;
   text-decoration-thickness: 0.08em;
+}
+.ad h3 a::after,
+.ad h4 a::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem -0.25rem;
 }
 /* Full-row ads split like the long ads above a carriage's windows: the name on the left, the line that sells it on the right. */
 .ad.modo,
@@ -944,8 +960,9 @@ const lit = [
 }
 
 /* The line: station by station, Nico pointing along it while the map's marker follows. */
+/* Right after the ad wall: its ink seam already closes that section, so the full section break would read as a gap. */
 .line {
-  padding-top: var(--space-6);
+  padding-top: var(--space-5);
 }
 .line-grid {
   display: grid;
