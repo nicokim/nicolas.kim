@@ -1,11 +1,12 @@
 ---
 import { about, certifications, languages, stations, underConstruction } from '../data/career';
-import { type Project, projects } from '../data/projects';
+import { projects } from '../data/projects';
 import { type Locale, links, localePath, ui } from '../i18n';
 import Base from '../layouts/Base.astro';
 import { person, profilePage } from '../schema';
 import Doodle from './Doodle.astro';
 import Icon from './Icon.astro';
+import Nico from './Nico.astro';
 
 interface Props {
   locale: Locale;
@@ -35,7 +36,6 @@ const ads = [
   { key: 'inference' },
 ] as const;
 const page = (slug: string) => localePath(locale, `/projects/${slug}`);
-const version = (x: Project) => x.facts.find((f) => f.label.en === 'PyPI')?.value;
 const span = (years: string) => years.replace(/-$/, `-${t.now}`).replace('-', ' – ');
 // Stops before the current employer fold behind one button on phones (only with JS; without it all stay open).
 const split = stations.findIndex((s) => s.org === stations.at(-1)?.org);
@@ -113,15 +113,7 @@ const lit = [
             <a class="btn drawn" href={localePath(locale, '/cv')}><Icon name="doc" />CV</a>
           </div>
         </div>
-        <img
-          class="nico phones"
-          src="/nico/phones-still.webp"
-          data-loop="/nico/phones.webp"
-          width="421"
-          height="600"
-          alt=""
-          fetchpriority="high"
-        >
+        <Nico pose="phones" priority />
       </div>
     </div>
   </section>
@@ -133,16 +125,7 @@ const lit = [
           <h2 id="projects-title" class="lettering">{t.projectsTitle}</h2>
           <p class="lead">{t.projectsLead}</p>
         </div>
-        <img
-          class="nico laptop"
-          src="/nico/laptop-still.webp"
-          data-loop="/nico/laptop.webp"
-          width="416"
-          height="400"
-          alt=""
-          loading="lazy"
-          decoding="async"
-        >
+        <Nico pose="laptop" />
       </div>
 
       <div class="ad-grid">
@@ -176,7 +159,7 @@ const lit = [
               {rust.map((x, i) => (
                 <div class:list={['sub', { tear: i > 0 }]}>
                   <h4>
-                    <a href={page(x.slug)}>{x.name}</a> <span class="ver">{version(x)}</span>
+                    <a href={page(x.slug)}>{x.name}</a> <span class="ver">{x.version}</span>
                   </h4>
                   <p>{x.summary[locale]}</p>
                 </div>
@@ -191,7 +174,7 @@ const lit = [
                 {inference.map((x) => (
                   <li>
                     <a href={page(x.slug)}>{x.name}</a>
-                    <span class="ver">{version(x)}</span>
+                    <span class="ver">{x.version}</span>
                   </li>
                 ))}
               </ul>
@@ -223,79 +206,11 @@ const lit = [
     </div>
   </section>
 
-  <section id="about" class="notice-sec" aria-labelledby="notice-title">
-    <!-- A second window further down the ride: the same city, later, dusk turning into the night of the last stop. -->
-    <div class="wrap">
-      <div class="window late">
-        <div class="view" aria-hidden="true">
-          <svg class="city far" viewBox="0 0 3984 440" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
-            <g stroke="#040303" stroke-width="5" stroke-linejoin="round">
-              {[0, 1328, 2656].map((dx) => <path d={far} transform={`translate(${dx} 0)`} />)}
-            </g>
-          </svg>
-          <svg
-            class="city near"
-            viewBox="0 0 3984 440"
-            preserveAspectRatio="xMinYMax meet"
-            aria-hidden="true"
-          >
-            {[0, 1328, 2656].map((dx) => (
-              <g transform={`translate(${dx} 0)`}>
-                <path d={near} fill="#373c46" stroke="#040303" stroke-width="6" stroke-linejoin="round" />
-                {lit.map(([x, y]) => (
-                  <rect x={x} y={y} width="12" height="14" fill="#fddbc2" />
-                ))}
-              </g>
-            ))}
-          </svg>
-        </div>
-        <img
-          class="nico sleep"
-          src="/nico/sleep-still.webp"
-          data-loop="/nico/sleep.webp"
-          width="305"
-          height="380"
-          alt=""
-          loading="lazy"
-          decoding="async"
-        >
-      </div>
-    </div>
-    <div class="wrap notice-grid">
-      <img
-        class="nico think"
-        src="/nico/think-still.webp"
-        data-loop="/nico/think.webp"
-        width="289"
-        height="380"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      >
-      <div class="notice drawn">
-        <span class="rivet" aria-hidden="true"></span><span class="rivet" aria-hidden="true"></span
-        ><span class="rivet" aria-hidden="true"></span><span class="rivet" aria-hidden="true"></span>
-        <h2 id="notice-title">{about.noticeTitle[locale]}</h2>
-        {about.notice.map((para) => <p>{para[locale]}</p>)}
-        <p class="interests">{about.interests[locale]}</p>
-      </div>
-    </div>
-  </section>
-
   <section id="career" class="line" aria-labelledby="career-title">
     <div class="wrap line-grid">
       <div class="line-side">
         <h2 id="career-title" class="lettering">{t.careerTitle}</h2>
-        <img
-          class="nico point"
-          src="/nico/point-still.webp"
-          data-loop="/nico/point.webp"
-          width="306"
-          height="420"
-          alt=""
-          loading="lazy"
-          decoding="async"
-        >
+        <Nico pose="point" />
       </div>
       <div>
         <ol class="stations" data-fold-list>
@@ -358,6 +273,47 @@ const lit = [
       </div>
     </div>
   </section>
+
+  <section id="about" class="notice-sec" aria-labelledby="notice-title">
+    <!-- A second window further down the ride: the same city, later, dusk turning into the night of the last stop. -->
+    <div class="wrap">
+      <div class="window late">
+        <div class="view" aria-hidden="true">
+          <svg class="city far" viewBox="0 0 3984 440" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+            <g stroke="#040303" stroke-width="5" stroke-linejoin="round">
+              {[0, 1328, 2656].map((dx) => <path d={far} transform={`translate(${dx} 0)`} />)}
+            </g>
+          </svg>
+          <svg
+            class="city near"
+            viewBox="0 0 3984 440"
+            preserveAspectRatio="xMinYMax meet"
+            aria-hidden="true"
+          >
+            {[0, 1328, 2656].map((dx) => (
+              <g transform={`translate(${dx} 0)`}>
+                <path d={near} fill="#373c46" stroke="#040303" stroke-width="6" stroke-linejoin="round" />
+                {lit.map(([x, y]) => (
+                  <rect x={x} y={y} width="12" height="14" fill="#fddbc2" />
+                ))}
+              </g>
+            ))}
+          </svg>
+        </div>
+        <Nico pose="sleep" />
+      </div>
+    </div>
+    <div class="wrap notice-grid">
+      <Nico pose="think" />
+      <div class="notice drawn">
+        <span class="rivet" aria-hidden="true"></span><span class="rivet" aria-hidden="true"></span
+        ><span class="rivet" aria-hidden="true"></span><span class="rivet" aria-hidden="true"></span>
+        <h2 id="notice-title">{about.noticeTitle[locale]}</h2>
+        {about.notice.map((para) => <p>{para[locale]}</p>)}
+        <p class="interests">{about.interests[locale]}</p>
+      </div>
+    </div>
+  </section>
 </Base>
 
 <style>
@@ -366,6 +322,9 @@ const lit = [
   position: relative;
   padding-top: 2.6rem;
   overflow-x: clip;
+  /* On a short screen (a 1366x768 laptop, a tablet held sideways) the window gives up height so LinkedIn stays in the
+     first screen: 2.6rem of rail above it, about 26rem of wall, board and buttons below (measured at 1024-1440). */
+  --window: clamp(10rem, min(32vh, 100vh - var(--header) - 28.6rem), 22rem);
 }
 .rail {
   position: absolute;
@@ -378,7 +337,7 @@ const lit = [
 .window {
   position: relative;
   margin-inline: var(--gutter);
-  height: clamp(13rem, 32vh, 22rem);
+  height: var(--window);
   border-radius: 3.5rem;
 }
 .window::after {
@@ -451,7 +410,8 @@ const lit = [
   z-index: 2;
   left: calc(var(--gutter) + clamp(0.75rem, 4.5vw, 4.5rem));
   top: calc(2.6rem + clamp(1.25rem, 5vh, 3rem));
-  font-size: clamp(2.75rem, 1rem + 7.6vw, 7.5rem);
+  /* Sized by the width, but never taller than the window it sits in. */
+  font-size: min(clamp(2.75rem, 1rem + 7.6vw, 7.5rem), 0.46 * var(--window));
   line-height: 0.92;
   text-transform: uppercase;
   -webkit-text-stroke-width: 0.12em;
@@ -461,9 +421,10 @@ const lit = [
 .title span {
   display: block;
 }
+/* KIM in skin: tan vanished into the dusk at the bottom of the sky, and skin keeps the name two-toned. */
 .title span + span {
   margin-left: 1.05em;
-  -webkit-text-fill-color: var(--tan);
+  -webkit-text-fill-color: var(--skin);
 }
 
 .wall {
@@ -537,8 +498,8 @@ const lit = [
   .wall-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .window {
-    height: 14rem;
+  .hero {
+    --window: 14rem;
   }
   /* Nico stands in the window's right corner so the whole ad, LinkedIn included, fits the first screen. */
   .wall {
@@ -887,8 +848,9 @@ const lit = [
 }
 
 /* The carriage notice: how he works. */
+/* After the career line's loose text, not a wall edge: the late window needs a fuller break to open the section. */
 .notice-sec {
-  padding-top: var(--space-4);
+  padding-top: var(--space-5);
 }
 .late {
   height: clamp(6.5rem, 11vw, 10rem);

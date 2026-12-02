@@ -89,6 +89,22 @@ for (const path of ['/', '/es']) {
   });
 }
 
+test('on a short laptop or a tablet held sideways, LinkedIn is in the first screen', async ({ page }) => {
+  // The hero window gives up height for it (Home.astro, --window); these are the common short screens.
+  for (const [width, height] of [
+    [1366, 768],
+    [1280, 720],
+    [1024, 768],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const path of ['/', '/es']) {
+      await page.goto(path);
+      const box = await page.locator('.board .btn.primary').boundingBox();
+      expect(box && box.y + box.height, `${path} at ${width}x${height}`).toBeLessThanOrEqual(height);
+    }
+  }
+});
+
 test('the header button pauses every motion, and the pause follows you to the next page', async ({
   page,
 }) => {
@@ -127,6 +143,27 @@ test('past the line the marker stays on its last stop, above it the marker is ba
   const ibm = page.locator('[data-station="ibm"]');
   await ibm.click();
   await expect(here).toHaveText((await ibm.locator('text').textContent()) ?? '');
+});
+
+test('the line map is one Tab stop: Tab lands on now, the arrow keys ride the line', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-station]:not([tabindex="-1"])')).toHaveCount(1);
+  await page.locator('.site-header .name').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-station="modo-fde"]')).toBeFocused();
+  // The marker sits on that station; the focus ring has to show around it, not under it.
+  const ring = await page.locator('[data-station="modo-fde"] .hit').boundingBox();
+  const marker = await page.locator('[data-marker]').boundingBox();
+  expect(ring && marker && ring.width).toBeGreaterThan(marker?.width ?? 0);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('[data-station="modo-ai"]')).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(page.locator('[data-station="unir"]')).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(page.locator('[data-station="utn"]')).toBeFocused();
+  // One stop, then on to the nav.
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.site-nav a').first()).toBeFocused();
 });
 
 test('reduced motion keeps every Nico still', async ({ browser }) => {

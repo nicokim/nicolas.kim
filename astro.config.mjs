@@ -33,6 +33,8 @@ export default defineConfig({
   build: { format: 'file' },
   markdown: { syntaxHighlight: false },
   devToolbar: { enabled: false },
+  // Scope travels through a component's class prop (Nico.astro), at the same specificity as the default attribute.
+  scopedStyleStrategy: 'class',
   integrations: [
     sitemap({
       i18n: { defaultLocale: 'en', locales: { en: 'en', es: 'es-AR' } },

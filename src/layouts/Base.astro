@@ -6,6 +6,7 @@ import Seo from '../components/Seo.astro';
 import { type Locale, langTag, links, localePath, ui } from '../i18n';
 import { restoreStill } from '../scripts/still';
 import '../styles/global.css';
+import Nico from '../components/Nico.astro';
 
 interface Props {
   locale: Locale;
@@ -26,6 +27,11 @@ const home = localePath(locale, '/');
 const onVercel = process.env.VERCEL === '1';
 // The boil: fractal noise whose seed steps six times every half second (12 fps), displacing whatever it filters.
 const seeds = (s: number) => [0, 4, 8, 12, 16, 20].map((d) => s + d).join(';');
+// Each boil has a still twin built from the same numbers, so reduced motion and the pause button keep its exact shape.
+const boils = [
+  { id: 'boil', frequency: 0.022, seed: 1, scale: 4.5, y: '-5%', height: '110%' },
+  { id: 'boil-soft', frequency: 0.016, seed: 3, scale: 3.5, y: '-10%', height: '120%' },
+];
 ---
 
 <!doctype html>
@@ -54,58 +60,24 @@ const seeds = (s: number) => [0, 4, 8, 12, 16, 20].map((d) => s + d).join(';');
   </head>
   <body>
     <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
-      <filter id="boil" x="-5%" y="-5%" width="110%" height="110%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="1">
-          <animate
-            attributeName="seed"
-            values={seeds(1)}
-            dur="0.5s"
-            calcMode="discrete"
-            repeatCount="indefinite"
-          ></animate>
-        </feTurbulence>
-        <feDisplacementMap
-          in="SourceGraphic"
-          scale="4.5"
-          xChannelSelector="R"
-          yChannelSelector="G"
-        ></feDisplacementMap>
-      </filter>
-      <filter id="boil-still" x="-5%" y="-5%" width="110%" height="110%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="1"></feTurbulence>
-        <feDisplacementMap
-          in="SourceGraphic"
-          scale="4.5"
-          xChannelSelector="R"
-          yChannelSelector="G"
-        ></feDisplacementMap>
-      </filter>
-      <filter id="boil-soft" x="-5%" y="-10%" width="110%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="2" seed="3">
-          <animate
-            attributeName="seed"
-            values={seeds(3)}
-            dur="0.5s"
-            calcMode="discrete"
-            repeatCount="indefinite"
-          ></animate>
-        </feTurbulence>
-        <feDisplacementMap
-          in="SourceGraphic"
-          scale="3.5"
-          xChannelSelector="R"
-          yChannelSelector="G"
-        ></feDisplacementMap>
-      </filter>
-      <filter id="boil-soft-still" x="-5%" y="-10%" width="110%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="2" seed="3"></feTurbulence>
-        <feDisplacementMap
-          in="SourceGraphic"
-          scale="3.5"
-          xChannelSelector="R"
-          yChannelSelector="G"
-        ></feDisplacementMap>
-      </filter>
+      {boils.flatMap((f) =>
+        [false, true].map((still) => (
+          <filter id={still ? `${f.id}-still` : f.id} x="-5%" y={f.y} width="110%" height={f.height}>
+            <feTurbulence type="fractalNoise" baseFrequency={f.frequency} numOctaves="2" seed={f.seed}>
+              {!still && (
+                <animate
+                  attributeName="seed"
+                  values={seeds(f.seed)}
+                  dur="0.5s"
+                  calcMode="discrete"
+                  repeatCount="indefinite"
+                />
+              )}
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" scale={f.scale} xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        )),
+      )}
     </svg>
 
     <a class="skip btn drawn" href="#main">{t.skip}</a>
@@ -161,16 +133,7 @@ const seeds = (s: number) => [0, 4, 8, 12, 16, 20].map((d) => s + d).join(';');
             <a class="btn drawn" href={localePath(locale, '/cv')}><Icon name="doc" />{t.cv}</a>
           </div>
         </div>
-        <img
-          class="nico wave"
-          src="/nico/wave-still.webp"
-          data-loop="/nico/wave.webp"
-          width="301"
-          height="420"
-          alt=""
-          loading="lazy"
-          decoding="async"
-        >
+        <Nico pose="wave" />
       </div>
       <div class="edge" aria-hidden="true"></div>
       <p class="wrap colophon">

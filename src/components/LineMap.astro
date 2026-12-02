@@ -143,11 +143,15 @@ a:hover .hit,
 a:focus-visible .hit {
   fill: color-mix(in oklab, var(--denim) 22%, transparent);
 }
+/* Tab lands on the station being read, under the marker (outer edge r 23), so the ring is drawn outside it. */
 a:focus-visible .hit {
   stroke: var(--ink);
   fill: color-mix(in oklab, var(--denim) 30%, transparent);
   stroke-width: 3;
   stroke-dasharray: 4 4;
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: 1.5;
 }
 a:focus-visible {
   outline: none;

@@ -1,0 +1,36 @@
+---
+// Nico, the owner's character, as a transparent loop: the still (frame 0) is the src, and ride.ts swaps in the loop
+// once it nears the viewport. Sizes are the exported WebPs'. Decorative, so no alt text.
+const sizes = {
+  phones: [421, 600],
+  laptop: [416, 400],
+  sleep: [305, 380],
+  think: [289, 380],
+  point: [306, 420],
+  wave: [301, 420],
+} as const;
+
+interface Props {
+  pose: keyof typeof sizes;
+  /** The parent's own hook for placing him; Astro passes the parent's style scope along with it. */
+  class?: string;
+  /** In the first screen, so it loads now instead of lazily. */
+  eager?: boolean;
+  /** The page's LCP image. */
+  priority?: boolean;
+}
+const { pose, class: className, eager = false, priority = false } = Astro.props;
+const [width, height] = sizes[pose];
+---
+
+<img
+  class:list={['nico', pose, className]}
+  src={`/nico/${pose}-still.webp`}
+  data-loop={`/nico/${pose}.webp`}
+  width={width}
+  height={height}
+  alt=""
+  loading={eager || priority ? undefined : 'lazy'}
+  decoding={priority ? undefined : 'async'}
+  fetchpriority={priority ? 'high' : undefined}
+>

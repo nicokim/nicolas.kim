@@ -3,6 +3,7 @@
 import { type Locale, localePath, ui } from '../i18n';
 import Base from '../layouts/Base.astro';
 import Icon from './Icon.astro';
+import Nico from './Nico.astro';
 
 interface Props {
   locale: Locale;
@@ -22,14 +23,7 @@ const t = ui[locale];
 >
   <slot name="head" slot="head" />
   <section class="lost wrap" aria-labelledby="lost-title">
-    <img
-      class="nico sleep"
-      src="/nico/sleep-still.webp"
-      data-loop="/nico/sleep.webp"
-      width="305"
-      height="380"
-      alt=""
-    >
+    <Nico pose="sleep" eager />
     <div class="words">
       <h1 id="lost-title" class="lettering">{t.notFoundHeading}</h1>
       <p>{t.notFoundText}</p>

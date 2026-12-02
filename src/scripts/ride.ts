@@ -75,16 +75,33 @@ export function initRide() {
     }).observe(grid);
   }
 
-  // On a phone the map is a progress strip with no labels: its stations take no taps (LineMap.astro), so no Tab either.
+  // The map is one Tab stop, like a toolbar: Tab lands on the station being read ("now" at the top), the arrow keys
+  // ride along the line. On a phone it is a labelless strip that takes no taps (LineMap.astro), so it takes no Tab.
+  const map = document.querySelector('[data-map]');
+  const stations = [...document.querySelectorAll<SVGAElement>('[data-station]')];
+  const nowStation = stations.find((a) => a.querySelector('.now')) ?? stations[0];
+  let entry = nowStation;
   const phone = matchMedia('(max-width: 48rem)');
-  const strip = () => {
-    for (const a of document.querySelectorAll('[data-station]')) {
-      if (phone.matches) a.setAttribute('tabindex', '-1');
+  const rove = () => {
+    for (const a of stations) {
+      if (phone.matches || a !== entry) a.setAttribute('tabindex', '-1');
       else a.removeAttribute('tabindex');
     }
   };
-  strip();
-  phone.addEventListener('change', strip);
+  rove();
+  phone.addEventListener('change', rove);
+  map?.addEventListener('keydown', (e) => {
+    const i = stations.indexOf(e.target as SVGAElement);
+    const to = (
+      { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: stations.length - 1 } as Record<string, number>
+    )[(e as KeyboardEvent).key];
+    const a = i < 0 || to === undefined ? undefined : stations[to];
+    if (!a) return;
+    e.preventDefault();
+    entry = a;
+    rove();
+    a.focus();
+  });
 
   const marker = document.querySelector<SVGGElement>('[data-marker]');
   const stops = document.querySelectorAll<HTMLElement>('[data-stop]');
@@ -92,9 +109,7 @@ export function initRide() {
   const home = Number(marker.dataset.home);
   const here = document.querySelector<HTMLElement>('[data-map-here]');
   const parked = here?.textContent ?? '';
-  const links = new Map<string, SVGAElement>();
-  for (const a of document.querySelectorAll<SVGAElement>('[data-station]'))
-    links.set(a.dataset.station ?? '', a);
+  const links = new Map(stations.map((a) => [a.dataset.station ?? '', a]));
 
   const last = stops.item(stops.length - 1);
   const visible = new Set<string>();
@@ -113,6 +128,11 @@ export function initRide() {
     for (const [key, link] of links) {
       if (key === id) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
+    }
+    // The map's Tab stop follows the reading, unless the keyboard is already riding the line.
+    if (!map?.contains(document.activeElement)) {
+      entry = a ?? nowStation;
+      rove();
     }
   };
   const io = new IntersectionObserver(

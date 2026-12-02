@@ -7,6 +7,7 @@ import Base from '../layouts/Base.astro';
 import { breadcrumbs, person, projectEntity } from '../schema';
 import Doodle from './Doodle.astro';
 import Icon from './Icon.astro';
+import Nico from './Nico.astro';
 
 interface Props {
   locale: Locale;
@@ -18,6 +19,9 @@ const page = (slug: string) => localePath(locale, `/projects/${slug}`);
 const next = projects[(projects.indexOf(p) + 1) % projects.length] ?? p;
 
 const fill = p.tone ?? 'tee';
+// A package's release reads right after its language, the first fact.
+const release = p.version ? [{ label: { en: 'PyPI', es: 'PyPI' }, value: p.version }] : [];
+const facts = [...p.facts.slice(0, 1), ...release, ...p.facts.slice(1)];
 ---
 
 <Base
@@ -39,7 +43,7 @@ const fill = p.tone ?? 'tee';
             <p class="kind">{p.kind[locale]}</p>
             <p class="summary">{p.summary[locale]}</p>
             <dl class="facts">
-              {p.facts.map((f) => (
+              {facts.map((f) => (
                 <div>
                   <dt>{f.label[locale]}</dt>
                   <dd>{f.value}</dd>
@@ -59,15 +63,7 @@ const fill = p.tone ?? 'tee';
               p.slug === 'bimova' && <p class="note">{t.privateRepo}</p>
             )}
           </header>
-          <img
-            class="nico laptop"
-            src="/nico/laptop-still.webp"
-            data-loop="/nico/laptop.webp"
-            width="416"
-            height="400"
-            alt=""
-            decoding="async"
-          >
+          <Nico pose="laptop" eager />
         </div>
       </div>
     </div>

@@ -16,6 +16,8 @@ export interface Project {
   lines: LineId[];
   kind: T;
   summary: T;
+  /** Latest release on PyPI, for the packages. */
+  version?: string;
   facts: { label: T; value: string }[];
   sections: { heading: T; text: T }[];
   stack: string[];
@@ -128,9 +130,9 @@ export const projects: Project[] = [
       'A Discord library for Python with a Rust core, built around reliable voice: DAVE end-to-end encryption, voice receive and recording.',
       'Una librería de Discord para Python con núcleo en Rust, pensada para voz confiable: cifrado de extremo a extremo DAVE, recepción de voz y grabación.',
     ),
+    version: '0.3.3',
     facts: [
       { label: t('Languages', 'Lenguajes'), value: 'Rust · Python' },
-      { label: t('PyPI', 'PyPI'), value: '0.3.3' },
       { label: t('Python', 'Python'), value: '≥ 3.12' },
       { label: t('License', 'Licencia'), value: 'MIT / Apache-2.0' },
     ],
@@ -170,9 +172,9 @@ export const projects: Project[] = [
       'Cross-platform audio output for Python, powered by Rust and CPAL: stream to any device, virtual sinks included, and silence it instantly.',
       'Salida de audio multiplataforma para Python, con Rust y CPAL: streaming a cualquier dispositivo, sinks virtuales incluidos, y silencio instantáneo.',
     ),
+    version: '0.2.0',
     facts: [
       { label: t('Languages', 'Lenguajes'), value: 'Rust · Python' },
-      { label: t('PyPI', 'PyPI'), value: '0.2.0' },
       { label: t('Python', 'Python'), value: '≥ 3.9 (abi3)' },
       { label: t('License', 'Licencia'), value: 'MIT' },
     ],
@@ -235,9 +237,9 @@ export const projects: Project[] = [
       'Inference library for IndexTTS-2.5: zero-shot voice cloning with emotion and speed control, and streaming that yields every audio chunk with the text that produced it.',
       'Librería de inferencia para IndexTTS-2.5: clonación de voz zero-shot con control de emoción y velocidad, y streaming que entrega cada chunk de audio con el texto que lo generó.',
     ),
+    version: '0.2.0',
     facts: [
       { label: t('Language', 'Lenguaje'), value: 'Python · CUDA' },
-      { label: t('PyPI', 'PyPI'), value: '0.2.0' },
       { label: t('Upstream', 'Upstream'), value: 'index-tts' },
     ],
     sections: [
@@ -274,9 +276,9 @@ export const projects: Project[] = [
       'Inference-only OmniVoice, the massively multilingual TTS model: voice design, sentence streaming with each sentence’s text, Spanish normalisation, FlashInfer and int8.',
       'OmniVoice solo para inferencia, el modelo TTS masivamente multilingüe: diseño de voz, streaming por oración con su texto, normalización de español, FlashInfer e int8.',
     ),
+    version: '0.1.0',
     facts: [
       { label: t('Language', 'Lenguaje'), value: 'Python · CUDA' },
-      { label: t('PyPI', 'PyPI'), value: '0.1.0' },
       { label: t('Upstream', 'Upstream'), value: 'k2-fsa/OmniVoice' },
     ],
     sections: [
@@ -306,9 +308,9 @@ export const projects: Project[] = [
       'Self-contained, optimised inference for ExLlamaV3 models: a minimal prefill-decode loop, custom fused CUDA kernels and an optional FP8 KV cache.',
       'Inferencia optimizada y autocontenida para modelos ExLlamaV3: un loop mínimo de prefill-decode, kernels CUDA fusionados propios y KV cache FP8 opcional.',
     ),
+    version: '0.4.0',
     facts: [
       { label: t('Language', 'Lenguaje'), value: 'Python · CUDA' },
-      { label: t('PyPI', 'PyPI'), value: '0.4.0' },
       { label: t('CUDA', 'CUDA'), value: '≥ 12.8' },
     ],
     sections: [
@@ -345,9 +347,9 @@ export const projects: Project[] = [
       'A minimal pip package for IndexTTS2 inference: the official repo stripped down to only what inference needs.',
       'Un paquete pip mínimo para inferencia de IndexTTS2: el repo oficial reducido a lo que la inferencia necesita.',
     ),
+    version: '2.1.1',
     facts: [
       { label: t('Language', 'Lenguaje'), value: 'Python' },
-      { label: t('PyPI', 'PyPI'), value: '2.1.1' },
       { label: t('Upstream', 'Upstream'), value: 'index-tts' },
     ],
     sections: [],
