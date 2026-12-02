@@ -39,7 +39,7 @@ for (const [out, card] of cards) {
     $('kicker').textContent = kicker;
     $('desc').textContent = desc;
     const img = $('nico');
-    img.src = `../public/nico/${nico}-still.webp`;
+    img.src = `../public/nico/${nico}.svg`;
     img.className = `nico ${nico}`;
     await img.decode();
     const h1 = $('title');

@@ -250,6 +250,7 @@ dd {
 .nico {
   pointer-events: none;
   user-select: none;
+  filter: var(--boil);
 }
 
 @media print {

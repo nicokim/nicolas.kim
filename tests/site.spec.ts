@@ -119,13 +119,13 @@ test('the header button pauses every motion, and the pause follows you to the ne
   const button = page.locator('button.still');
   await expect(button).toHaveAccessibleName('Pause the motion');
   await page.mouse.wheel(0, 8000);
-  await expect(page.locator('img[data-loop]').first()).toHaveAttribute('src', /\/nico\/[a-z]+\.webp$/);
+  await expect(page.locator('img[data-loop]').first()).toHaveAttribute('src', /\/nico\/[a-z]+\.svg#play$/);
   await button.click();
   await expect(page.locator('html')).toHaveAttribute('data-still', '');
   await expect(button).toHaveAccessibleName('Resume the motion');
   const stills = () =>
     page.locator('img[data-loop]').evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).src));
-  for (const src of await stills()) expect(src).toMatch(/-still\.webp$/);
+  for (const src of await stills()) expect(src).toMatch(/\/nico\/[a-z]+\.svg$/);
   await expect(page.locator('.city.near').first()).toHaveCSS('animation-play-state', 'paused');
 
   await page.goto('/es/projects/modo');
@@ -190,7 +190,7 @@ test('reduced motion keeps every Nico still', async ({ browser }) => {
     .locator('img[data-loop]')
     .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).currentSrc));
   expect(sources.length).toBeGreaterThan(0);
-  for (const src of sources) expect(src).toMatch(/-still\.webp$/);
+  for (const src of sources) expect(src).toMatch(/\/nico\/[a-z]+\.svg$/);
   await expect(page.locator('button.still')).toBeHidden();
   await page.close();
 });
