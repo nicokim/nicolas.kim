@@ -45,7 +45,6 @@ export const ui = {
     back: 'All projects',
     nextStop: 'Next stop',
     stack: 'Stack',
-    links: 'Links',
     cvTitle: 'Nicolas Kim · CV',
     cvDescription:
       'CV of Nicolas Kim: Forward Deployed Engineer at MODO, before that AI Engineer and backend engineer. Experience, education, skills and selected projects.',
@@ -99,7 +98,6 @@ export const ui = {
     back: 'Todos los proyectos',
     nextStop: 'Próxima parada',
     stack: 'Stack',
-    links: 'Links',
     cvTitle: 'Nicolas Kim · CV',
     cvDescription:
       'CV de Nicolas Kim: Forward Deployed Engineer en MODO, antes AI Engineer y backend engineer. Experiencia, formación, skills y proyectos destacados.',

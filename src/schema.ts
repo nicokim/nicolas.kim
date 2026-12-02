@@ -2,7 +2,7 @@ import type { Project } from './data/projects';
 import { type Locale, langTag, links, localePath, ui } from './i18n';
 
 const SITE = import.meta.env.SITE;
-export const PERSON_ID = `${SITE}/#person`;
+const PERSON_ID = `${SITE}/#person`;
 const url = (locale: Locale, path: string) => SITE + localePath(locale, path).replace(/^\/$/, '');
 
 export const person = (locale: Locale) => ({

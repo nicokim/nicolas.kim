@@ -2,7 +2,7 @@ import type { Locale } from '../i18n';
 
 export type T = Record<Locale, string>;
 
-export type LineId = 'agents' | 'rust' | 'voice' | 'inference' | 'web';
+type LineId = 'agents' | 'rust' | 'voice' | 'inference' | 'web';
 
 export interface Project {
   slug: string;
@@ -406,5 +406,3 @@ const order = [
   'indextts2-inference',
 ];
 projects.sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
-
-export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
