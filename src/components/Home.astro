@@ -271,34 +271,6 @@ const lit = [
   </section>
 
   <section id="about" class="notice-sec" aria-labelledby="notice-title">
-    <!-- A second window further down the ride: the same city, later, dusk turning into the night of the last stop. -->
-    <div class="wrap">
-      <div class="window late">
-        <div class="view" aria-hidden="true">
-          <svg class="city far" viewBox="0 0 3984 440" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
-            <g stroke="#040303" stroke-width="5" stroke-linejoin="round">
-              {[0, 1328, 2656].map((dx) => <path d={far} transform={`translate(${dx} 0)`} />)}
-            </g>
-          </svg>
-          <svg
-            class="city near"
-            viewBox="0 0 3984 440"
-            preserveAspectRatio="xMinYMax meet"
-            aria-hidden="true"
-          >
-            {[0, 1328, 2656].map((dx) => (
-              <g transform={`translate(${dx} 0)`}>
-                <path d={near} fill="#373c46" stroke="#040303" stroke-width="6" stroke-linejoin="round" />
-                {lit.map(([x, y]) => (
-                  <rect x={x} y={y} width="12" height="14" fill="#fddbc2" />
-                ))}
-              </g>
-            ))}
-          </svg>
-        </div>
-        <Nico pose="sleep" />
-      </div>
-    </div>
     <div class="wrap notice-grid">
       <Nico pose="think" />
       <div class="notice drawn">
@@ -834,34 +806,10 @@ const lit = [
 }
 
 .notice-sec {
-  padding-top: var(--space-5);
-}
-.late {
-  height: clamp(6.5rem, 11vw, 10rem);
-  margin: 0 0 var(--space-5);
-  border-radius: 2.75rem;
-}
-.late .view {
-  background: linear-gradient(var(--navy) 0%, var(--denim) 45%, var(--skin) 100%);
-}
-.late .city {
-  height: 175%;
-}
-.late .far g {
-  fill: var(--tan-2);
-}
-.late .city.near {
-  filter: none;
+  padding-top: var(--space-6);
 }
 :global(:root[data-still]) .city {
   animation-play-state: paused;
-}
-.sleep {
-  position: absolute;
-  z-index: 2;
-  right: 7%;
-  bottom: -1.75rem;
-  width: clamp(7rem, 12vw, 11rem);
 }
 .notice-grid {
   display: grid;
