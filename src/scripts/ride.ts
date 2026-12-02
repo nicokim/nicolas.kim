@@ -40,13 +40,17 @@ export function initRide() {
   for (const a of document.querySelectorAll<SVGAElement>('[data-station]'))
     links.set(a.dataset.station ?? '', a);
 
+  const last = stops.item(stops.length - 1);
   const visible = new Set<string>();
+  let past = false;
   const ride = () => {
     // The last stop in view wins, so the marker moves forward as you read down the line.
-    const id = [...stops]
-      .map((s) => s.dataset.stop ?? '')
-      .filter((s) => visible.has(s))
-      .pop();
+    // Once the line is behind you it stays on its last stop rather than riding back to "now".
+    const id =
+      [...stops]
+        .map((s) => s.dataset.stop ?? '')
+        .filter((s) => visible.has(s))
+        .pop() ?? (past ? last.dataset.stop : undefined);
     const a = id ? links.get(id) : undefined;
     marker.style.transform = `translateX(${(a ? Number(a.dataset.x) : home) - home}px)`;
     if (here) here.textContent = a?.querySelector('text')?.textContent ?? parked;
@@ -67,4 +71,12 @@ export function initRide() {
     { rootMargin: '-40% 0px -45% 0px' },
   );
   for (const s of stops) io.observe(s);
+  // Past the line = its last stop is above the middle of the screen, however far up, so a jump (a nav link, End) counts too.
+  new IntersectionObserver(
+    (entries) => {
+      past = entries.at(-1)?.isIntersecting ?? past;
+      ride();
+    },
+    { rootMargin: '100000px 0px -50% 0px' },
+  ).observe(last);
 }

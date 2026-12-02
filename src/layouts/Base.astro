@@ -127,7 +127,7 @@ const seeds = (s: number) => [0, 4, 8, 12, 16, 20].map((d) => s + d).join(';');
       </nav>
     </header>
 
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
 
@@ -184,6 +184,10 @@ initRide();
 }
 .skip:focus {
   top: 0.75rem;
+}
+/* The skip link moves focus to main so a screen reader starts at the content; the page itself needs no ring. */
+#main:focus {
+  outline: none;
 }
 
 .site-header {

@@ -82,6 +82,23 @@ for (const path of ['/', '/es']) {
   });
 }
 
+test('past the line the marker stays on its last stop, above it the marker is back at now', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const here = page.locator('[data-map-here]');
+  const now = (await here.textContent()) ?? '';
+  // Jumps, not scrolling: no stop passes through the middle of the screen on the way.
+  await page.keyboard.press('End');
+  await expect(here).toHaveText('UNIR');
+  await page.locator('.site-nav a[href="/#projects"]').click();
+  await expect(here).toHaveText(now);
+  // A station link names the stop it jumped to, not the one after it.
+  const ibm = page.locator('[data-station="ibm"]');
+  await ibm.click();
+  await expect(here).toHaveText((await ibm.locator('text').textContent()) ?? '');
+});
+
 test('reduced motion keeps every Nico still', async ({ browser }) => {
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   await page.goto('/');
