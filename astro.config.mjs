@@ -1,6 +1,8 @@
 // @ts-check
+import { createHash } from 'node:crypto';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
+import { restoreStill } from './src/scripts/still.ts';
 
 /** @type {[string, ...string[]]} */
 const LATIN = [
@@ -83,6 +85,7 @@ export default defineConfig({
     // Meta CSP with build-time hashes for script-src/style-src; the rest lives in vercel.json headers.
     csp: {
       directives: ["default-src 'self'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self'"],
+      scriptDirective: { hashes: [`sha256-${createHash('sha256').update(restoreStill).digest('base64')}`] },
     },
   },
 });

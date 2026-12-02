@@ -1,9 +1,25 @@
 // The ride: Nico's loops start once they near the viewport, and the line map's marker travels to the station whose
 // stop is in view. Without JS the page keeps its still drawings and a marker parked at "now".
 export function initRide() {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The OS asks for stillness, or the visitor does with the header button (head script in Base.astro restores it).
+  const moving = () => !reduce && !('still' in root.dataset);
+  const stills = new Map<HTMLImageElement, string>();
+  for (const img of document.querySelectorAll<HTMLImageElement>('img[data-loop]')) stills.set(img, img.src);
+  const near = new Set<HTMLImageElement>();
+  const play = (img: HTMLImageElement) => {
+    const loop = new Image();
+    loop.src = img.dataset.loop ?? '';
+    loop.decode().then(
+      () => {
+        if (moving()) img.src = loop.src;
+      },
+      () => {},
+    );
+  };
 
-  if (!still) {
+  if (!reduce) {
     // Wait for load so the hero still (the LCP image) and the fonts never compete with the loops.
     const start = () => {
       const io = new IntersectionObserver(
@@ -12,22 +28,39 @@ export function initRide() {
             if (!e.isIntersecting) continue;
             const img = e.target as HTMLImageElement;
             io.unobserve(img);
-            const loop = new Image();
-            loop.src = img.dataset.loop ?? '';
-            loop.decode().then(
-              () => {
-                img.src = loop.src;
-              },
-              () => {},
-            );
+            near.add(img);
+            if (moving()) play(img);
           }
         },
         { rootMargin: '300px 0px' },
       );
-      for (const img of document.querySelectorAll<HTMLImageElement>('img[data-loop]')) io.observe(img);
+      for (const img of stills.keys()) io.observe(img);
     };
     if (document.readyState === 'complete') start();
     else addEventListener('load', start, { once: true });
+
+    const button = document.querySelector<HTMLButtonElement>('button.still');
+    if (button) {
+      const label = () => {
+        const text = (moving() ? button.dataset.pause : button.dataset.play) ?? '';
+        button.setAttribute('aria-label', text);
+        button.title = text;
+      };
+      label();
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        root.toggleAttribute('data-still');
+        try {
+          if (moving()) localStorage.removeItem('still');
+          else localStorage.setItem('still', '1');
+        } catch {}
+        label();
+        for (const img of near) {
+          if (moving()) play(img);
+          else img.src = stills.get(img) ?? img.src;
+        }
+      });
+    }
   }
 
   // Beside the line, Nico rides down with you and parks pointing at the ticket of the stop that is now:
@@ -41,6 +74,17 @@ export function initRide() {
       grid.style.setProperty('--park', `${Math.round(park)}px`);
     }).observe(grid);
   }
+
+  // On a phone the map is a progress strip with no labels: its stations take no taps (LineMap.astro), so no Tab either.
+  const phone = matchMedia('(max-width: 48rem)');
+  const strip = () => {
+    for (const a of document.querySelectorAll('[data-station]')) {
+      if (phone.matches) a.setAttribute('tabindex', '-1');
+      else a.removeAttribute('tabindex');
+    }
+  };
+  strip();
+  phone.addEventListener('change', strip);
 
   const marker = document.querySelector<SVGGElement>('[data-marker]');
   const stops = document.querySelectorAll<HTMLElement>('[data-stop]');

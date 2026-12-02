@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import LineMap from '../components/LineMap.astro';
 import Seo from '../components/Seo.astro';
 import { type Locale, langTag, links, localePath, ui } from '../i18n';
+import { restoreStill } from '../scripts/still';
 import '../styles/global.css';
 
 interface Props {
@@ -47,6 +48,7 @@ const seeds = (s: number) => [0, 4, 8, 12, 16, 20].map((d) => s + d).join(';');
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="theme-color" content="#f3ebdc">
     <slot name="head" />
+    <script is:inline set:html={restoreStill}></script>
     {onVercel && <script defer src="/_vercel/insights/script.js" />}
     {onVercel && <script defer src="/_vercel/speed-insights/script.js" />}
   </head>
@@ -130,6 +132,18 @@ const seeds = (s: number) => [0, 4, 8, 12, 16, 20].map((d) => s + d).join(';');
           </li>
         </ul>
       </nav>
+      {/* Shown by ride.ts: without JS it could not act, and with reduced motion on there is nothing to pause. */}
+      <button
+        class="still"
+        type="button"
+        hidden
+        data-pause={t.pause}
+        data-play={t.play}
+        aria-label={t.pause}
+        title={t.pause}
+      >
+        <Icon name="pause" /><Icon name="play" />
+      </button>
     </header>
 
     <main id="main" tabindex="-1">
@@ -200,9 +214,10 @@ initRide();
   top: 0;
   z-index: 10;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: clamp(1rem, 3vw, 2.75rem);
+  --gap: clamp(1rem, 3vw, 2.75rem);
+  gap: var(--gap);
   min-height: var(--header);
   padding: 0.6rem var(--gutter) 0.35rem;
   background: var(--grain), var(--paper);
@@ -252,12 +267,45 @@ initRide();
   text-decoration: underline;
   text-decoration-color: var(--denim);
 }
+/* WCAG 2.2.2: the boil, the city and Nico's loops all run on their own, so one button holds them still. */
+.still {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  /* As far from the last link as the links are from each other; the icon, not the hit area, lines up with the gutter. */
+  margin-inline: calc(1.25rem - var(--gap)) -0.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+.still[hidden] {
+  display: none;
+}
+/* Hover only where there is a pointer: on a phone the tint would stay on after the tap. */
+@media (hover: hover) {
+  .still:hover {
+    background: var(--tan);
+  }
+}
+.still :global(.icon) {
+  grid-area: 1 / 1;
+}
+.still :global(.icon:last-child),
+:global(:root[data-still]) .still :global(.icon:first-child) {
+  visibility: hidden;
+}
+:global(:root[data-still]) .still :global(.icon:last-child) {
+  visibility: visible;
+}
 /* Below 75rem the map takes its own row, so its labels stay readable until a phone drops them. */
 @media (max-width: 75rem) {
   .site-header {
-    grid-template-columns: auto auto;
-    justify-content: space-between;
-    row-gap: 0;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    row-gap: 0.75rem;
     padding-block: 0.5rem 0.4rem;
   }
   .map-slot {
@@ -266,11 +314,24 @@ initRide();
     max-width: none;
   }
 }
+/* On a phone the pause button moves down beside the progress strip, where the nav has no width to spare. */
 @media (max-width: 48rem) {
+  .site-header {
+    row-gap: 0;
+  }
+  .site-nav {
+    grid-column: 2 / -1;
+  }
   .map-slot {
+    grid-column: 1 / 3;
     display: flex;
     align-items: center;
     gap: 0.75rem;
+  }
+  .still {
+    grid-row: 2;
+    grid-column: 3;
+    margin-block: -0.5rem;
   }
 }
 @media (max-width: 30rem) {

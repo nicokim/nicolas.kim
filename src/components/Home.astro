@@ -179,16 +179,6 @@ const lit = [
                     <a href={page(x.slug)}>{x.name}</a> <span class="ver">{version(x)}</span>
                   </h4>
                   <p>{x.summary[locale]}</p>
-                  <ul class="ad-links">
-                    {x.links.map((l) => (
-                      <li>
-                        <a href={l.href}>
-                          {l.label}
-                          <Icon name="external" size={16} />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
               ))}
             </article>
@@ -202,7 +192,6 @@ const lit = [
                   <li>
                     <a href={page(x.slug)}>{x.name}</a>
                     <span class="ver">{version(x)}</span>
-                    <span class="pkg-kind">{x.kind[locale]}</span>
                   </li>
                 ))}
               </ul>
@@ -215,15 +204,7 @@ const lit = [
               </h3>
               <p class="kind">{a.x.kind[locale]}</p>
               <p class="summary">{a.x.summary[locale]}</p>
-              <dl class="facts">
-                {a.x.facts.map((f) => (
-                  <div>
-                    <dt>{f.label[locale]}</dt>
-                    <dd>{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              {a.x.links.length > 0 ? (
+              {a.x.links.length > 0 && (
                 <ul class="ad-links">
                   {a.x.links.map((l) => (
                     <li>
@@ -234,8 +215,6 @@ const lit = [
                     </li>
                   ))}
                 </ul>
-              ) : (
-                a.key === 'bimova' && <p class="note">{t.privateRepo}</p>
               )}
             </article>
           ),
@@ -692,27 +671,8 @@ const lit = [
   font-size: var(--step-1);
   line-height: 1.3;
 }
-.stack,
-.note {
+.stack {
   font-size: var(--step--1);
-}
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  font-size: var(--step--1);
-}
-.facts div {
-  display: flex;
-  gap: 0.4rem;
-}
-.facts dd {
-  font-weight: 800;
-}
-/* Ads without links end on their facts or note, so the last line of every ad in a row shares a baseline. */
-.ad > .facts:last-child,
-.ad > .note {
-  margin-top: auto;
 }
 .ad-links {
   display: flex;
@@ -769,9 +729,12 @@ const lit = [
 .sub:last-child {
   margin-top: auto;
 }
+/* Named like the Rust packages beside them; the last one sits on the ad's bottom line, spare height between them. */
 .pkgs {
+  flex-grow: 1;
   list-style: none;
   display: grid;
+  align-content: space-between;
   gap: 0.6rem;
 }
 .pkgs li {
@@ -781,15 +744,13 @@ const lit = [
   gap: 0.15rem 0.6rem;
 }
 .pkgs a {
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  overflow-wrap: anywhere;
 }
 .ad h3 a,
 .ad h4 a {
   text-decoration-thickness: 0.08em;
-}
-.pkg-kind {
-  flex-basis: 100%;
-  font-size: var(--step--1);
 }
 /* Full-row ads split like the long ads above a carriage's windows: the name on the left, the line that sells it on the right. */
 .ad.modo,
@@ -892,7 +853,7 @@ const lit = [
   color: var(--tee);
   grid-template-rows: auto auto 1fr;
 }
-/* Name, kind and facts stack in the left column on their own; the summary takes the right one. */
+/* Name, kind and links stack in the left column on their own; the summary takes the right one. */
 .voice-agent .summary {
   grid-column: 2;
   grid-row: 1 / -1;
@@ -947,6 +908,10 @@ const lit = [
 }
 .late .city.near {
   filter: none;
+}
+/* The header button pauses the ride; the city stops where it is. */
+:global(:root[data-still]) .city {
+  animation-play-state: paused;
 }
 /* Late on the ride Nico has fallen asleep at his laptop, in front of the window; the desk stands below the frame. */
 .sleep {

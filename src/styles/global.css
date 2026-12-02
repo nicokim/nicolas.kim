@@ -41,15 +41,16 @@
   scrollbar-color: var(--navy) var(--tan);
 }
 
-/* The sticky line map is taller where it takes its own row (Base.astro). */
+/* The sticky line map is taller where it takes its own row (Base.astro), and that row grows with the width.
+   Measured: 134px at 769 wide, 170px at 1200; on a phone 88px at 390, 92px at 320 (the name wraps), 102px at 768. */
 @media (max-width: 75rem) {
   :root {
-    --header: 7.25rem;
+    --header: calc(4.35rem + 8.35vw);
   }
 }
 @media (max-width: 48rem) {
   :root {
-    --header: 5.5rem;
+    --header: max(5.75rem, 4.6rem + 3.7vw);
   }
 }
 
@@ -58,6 +59,11 @@
     --boil: url(#boil-still);
     --boil-soft: url(#boil-soft-still);
   }
+}
+/* The same stillness on request, from the header's pause button. */
+:root[data-still] {
+  --boil: url(#boil-still);
+  --boil-soft: url(#boil-soft-still);
 }
 
 *,

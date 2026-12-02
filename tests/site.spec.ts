@@ -81,8 +81,36 @@ for (const path of ['/', '/es']) {
     expect(box && box.y + box.height).toBeLessThanOrEqual(844);
     // The years are counted at build time; a recruiter reads them before the button.
     await expect(page.locator('.board .role')).toHaveText(/^\d+ (years in|años en) software/);
+    // The map is a labelless strip here that takes no taps, so Tab skips its stations too.
+    for (const tabindex of await page
+      .locator('[data-station]')
+      .evaluateAll((a) => a.map((s) => s.getAttribute('tabindex'))))
+      expect(tabindex).toBe('-1');
   });
 }
+
+test('the header button pauses every motion, and the pause follows you to the next page', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const button = page.locator('button.still');
+  await expect(button).toHaveAccessibleName('Pause the motion');
+  await page.mouse.wheel(0, 8000);
+  await expect(page.locator('img[data-loop]').first()).toHaveAttribute('src', /\/nico\/[a-z]+\.webp$/);
+  await button.click();
+  await expect(page.locator('html')).toHaveAttribute('data-still', '');
+  await expect(button).toHaveAccessibleName('Resume the motion');
+  const stills = () =>
+    page.locator('img[data-loop]').evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).src));
+  for (const src of await stills()) expect(src).toMatch(/-still\.webp$/);
+  await expect(page.locator('.city.near').first()).toHaveCSS('animation-play-state', 'paused');
+
+  await page.goto('/es/projects/modo');
+  await expect(page.locator('html')).toHaveAttribute('data-still', '');
+  await expect(button).toHaveAccessibleName('Reanudar el movimiento');
+  await button.click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-still');
+});
 
 test('past the line the marker stays on its last stop, above it the marker is back at now', async ({
   page,
@@ -111,6 +139,8 @@ test('reduced motion keeps every Nico still', async ({ browser }) => {
     .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).currentSrc));
   expect(sources.length).toBeGreaterThan(0);
   for (const src of sources) expect(src).toMatch(/-still\.webp$/);
+  // The OS already holds everything still, so there is nothing for the header button to pause.
+  await expect(page.locator('button.still')).toBeHidden();
   await page.close();
 });
 
@@ -122,6 +152,7 @@ test('without JavaScript the whole story is there', async ({ browser }) => {
   await expect(page.locator('.fold')).toBeHidden();
   await expect(page.locator('#st-utn')).toBeVisible();
   await expect(page.locator('.ad')).toHaveCount(6);
+  await expect(page.locator('button.still')).toBeHidden();
   expect(await overflowX(page)).toBe(0);
   await page.close();
 });
