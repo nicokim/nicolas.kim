@@ -1,5 +1,4 @@
 ---
-// Small ink drawings for the carriage ads, in the same line and colours as Nico: 4-unit ink on a 64 grid.
 import type { Project } from '../data/projects';
 
 interface Props {
@@ -7,7 +6,6 @@ interface Props {
 }
 const { name } = Astro.props;
 
-// Eight-tooth gear, outer radius 23, root radius 17.
 const gear = Array.from({ length: 16 }, (_, i) => {
   const r = i % 2 ? 17 : 23;
   return [-0.17, 0.17].map((d) => {

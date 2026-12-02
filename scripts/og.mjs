@@ -1,5 +1,3 @@
-// Share cards and the touch icon, drawn in the site's own world: `npm run og` after a build, then commit public/og.
-// Reads og:title, og:description and og:image from every built page, so the cards never drift from the pages.
 import { globSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -21,7 +19,7 @@ const pose = (path) =>
 const cards = new Map();
 for (const file of globSync('dist/**/*.html', { cwd: ROOT })) {
   const html = readFileSync(new URL(file, ROOT), 'utf8');
-  if (html.includes('content="noindex')) continue; // the 404s reuse the home card
+  if (html.includes('content="noindex')) continue;
   const out = `public${new URL(meta(html, 'og:image')).pathname}`;
   const [title, ...rest] = meta(html, 'og:title').split(' · ');
   cards.set(out, { title, kicker: rest.join(' · '), desc: meta(html, 'og:description'), nico: pose(out) });
@@ -44,7 +42,6 @@ for (const [out, card] of cards) {
     img.src = `../public/nico/${nico}-still.webp`;
     img.className = `nico ${nico}`;
     await img.decode();
-    // Largest title on one line; names too long for that (hyphenated packages) may break once, at a hyphen.
     const h1 = $('title');
     const words = h1.parentElement;
     const fits = (size, lines) => {

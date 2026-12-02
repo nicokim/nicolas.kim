@@ -1,9 +1,6 @@
-// The ride: Nico's loops start once they near the viewport, and the line map's marker travels to the station whose
-// stop is in view. Without JS the page keeps its still drawings and a marker parked at "now".
 export function initRide() {
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // The OS asks for stillness, or the visitor does with the header button (head script in Base.astro restores it).
   const moving = () => !reduce && !('still' in root.dataset);
   const stills = new Map<HTMLImageElement, string>();
   for (const img of document.querySelectorAll<HTMLImageElement>('img[data-loop]')) stills.set(img, img.src);
@@ -20,7 +17,6 @@ export function initRide() {
   };
 
   if (!reduce) {
-    // Wait for load so the hero still (the LCP image) and the fonts never compete with the loops.
     const start = () => {
       const io = new IntersectionObserver(
         (entries) => {
@@ -63,8 +59,6 @@ export function initRide() {
     }
   }
 
-  // Beside the line, Nico rides down with you and parks pointing at the ticket of the stop that is now:
-  // his sticky column ends where that ticket ends, however tall the stops after it wrap.
   const side = document.querySelector<HTMLElement>('.line-side');
   const ticket = document.querySelector<HTMLElement>('.stop.now .ticket');
   const grid = side?.parentElement;
@@ -75,8 +69,6 @@ export function initRide() {
     }).observe(grid);
   }
 
-  // The map is one Tab stop, like a toolbar: Tab lands on the station being read ("now" at the top), the arrow keys
-  // ride along the line. On a phone it is a labelless strip that takes no taps (LineMap.astro), so it takes no Tab.
   const map = document.querySelector('[data-map]');
   const stations = [...document.querySelectorAll<SVGAElement>('[data-station]')];
   const nowStation = stations.find((a) => a.querySelector('.now')) ?? stations[0];
@@ -115,8 +107,6 @@ export function initRide() {
   const visible = new Set<string>();
   let past = false;
   const ride = () => {
-    // The last stop in view wins, so the marker moves forward as you read down the line.
-    // Once the line is behind you it stays on its last stop rather than riding back to "now".
     const id =
       [...stops]
         .map((s) => s.dataset.stop ?? '')
@@ -129,7 +119,6 @@ export function initRide() {
       if (key === id) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
-    // The map's Tab stop follows the reading, unless the keyboard is already riding the line.
     if (!map?.contains(document.activeElement)) {
       entry = a ?? nowStation;
       rove();
@@ -147,7 +136,6 @@ export function initRide() {
     { rootMargin: '-40% 0px -45% 0px' },
   );
   for (const s of stops) io.observe(s);
-  // Past the line = its last stop is above the middle of the screen, however far up, so a jump (a nav link, End) counts too.
   new IntersectionObserver(
     (entries) => {
       past = entries.at(-1)?.isIntersecting ?? past;

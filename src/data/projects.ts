@@ -1,5 +1,3 @@
-// Every fact here comes from the project's own README, PyPI or live site (PRODUCT.md, Evidence on Hand).
-// Never add metrics, users or claims that are not in those sources.
 import type { Locale } from '../i18n';
 
 export type T = Record<Locale, string>;
@@ -9,20 +7,16 @@ export type LineId = 'agents' | 'rust' | 'voice' | 'inference' | 'web';
 export interface Project {
   slug: string;
   name: string;
-  /** Ink drawing on its poster. */
   doodle: 'legal' | 'building' | 'bag' | 'gear' | 'chip' | 'mic';
-  /** Poster fill from Nico's clothes; tee when unset. */
   tone?: 'navy' | 'skin' | 'denim';
   lines: LineId[];
   kind: T;
   summary: T;
-  /** Latest release on PyPI, for the packages. */
   version?: string;
   facts: { label: T; value: string }[];
   sections: { heading: T; text: T }[];
   stack: string[];
   links: { label: string; href: string }[];
-  /** schema.org type for JSON-LD */
   schema: 'SoftwareSourceCode' | 'SoftwareApplication' | 'WebSite' | 'Occupation';
   repo?: string;
 }

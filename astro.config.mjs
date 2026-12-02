@@ -33,7 +33,6 @@ export default defineConfig({
   build: { format: 'file' },
   markdown: { syntaxHighlight: false },
   devToolbar: { enabled: false },
-  // Scope travels through a component's class prop (Nico.astro), at the same specificity as the default attribute.
   scopedStyleStrategy: 'class',
   integrations: [
     sitemap({
@@ -42,8 +41,6 @@ export default defineConfig({
   ],
   fonts: [
     {
-      // Lettering: the rounded, heavy pop face matches the ink-outlined titles of the drawings. Latin only (Google
-      // files via impeccable font-fetch); Spanish needs nothing past U+00FF.
       provider: fontProviders.local(),
       name: 'Mochiy Pop One',
       cssVariable: '--font-display',
@@ -60,7 +57,6 @@ export default defineConfig({
       },
     },
     {
-      // Reading: the same rounded terminals at body weights.
       provider: fontProviders.local(),
       name: 'M PLUS Rounded 1c',
       cssVariable: '--font-body',
@@ -84,7 +80,6 @@ export default defineConfig({
     },
   ],
   security: {
-    // Meta CSP with build-time hashes for script-src/style-src; the rest lives in vercel.json headers.
     csp: {
       directives: ["default-src 'self'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self'"],
       scriptDirective: { hashes: [`sha256-${createHash('sha256').update(restoreStill).digest('base64')}`] },

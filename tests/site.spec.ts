@@ -37,8 +37,6 @@ for (const { path, lang } of pages) {
       .analyze();
     expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
 
-    // Load wide, then narrow: images loaded at desktop size must still reflow on a phone.
-    // 375 is where the Spanish nav once overflowed while 320 and 390 looked fine.
     for (const width of [1440, 390, 375, 320]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await overflowX(page), `overflow at ${width}px`).toBe(0);
@@ -68,7 +66,6 @@ test('404 speaks the language of the missing path', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'es-AR');
   await expect(page.locator('h1')).toHaveText('Parada equivocada.');
 
-  // A path that merely starts with "es" is not Spanish.
   await page.goto('/especial');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
@@ -79,9 +76,7 @@ for (const path of ['/', '/es']) {
     await page.goto(path);
     const box = await page.locator('.board .btn.primary').boundingBox();
     expect(box && box.y + box.height).toBeLessThanOrEqual(844);
-    // The years are counted at build time; a recruiter reads them before the button.
     await expect(page.locator('.board .role')).toHaveText(/^\d+ (years in|años en) software/);
-    // The project links on the wall take a 44px tap, though the text is smaller.
     const short = await page.locator('.ad h3 a, .ad h4 a, .pkgs a').evaluateAll((links) =>
       links
         .filter((a) => {
@@ -95,7 +90,6 @@ for (const path of ['/', '/es']) {
     );
     expect(short).toEqual([]);
 
-    // The map is a labelless strip here that takes no taps, so Tab skips its stations too.
     for (const tabindex of await page
       .locator('[data-station]')
       .evaluateAll((a) => a.map((s) => s.getAttribute('tabindex'))))
@@ -104,7 +98,6 @@ for (const path of ['/', '/es']) {
 }
 
 test('on a short laptop or a tablet held sideways, LinkedIn is in the first screen', async ({ page }) => {
-  // The hero window gives up height for it (Home.astro, --window); these are the common short screens.
   for (const [width, height] of [
     [1366, 768],
     [1280, 720],
@@ -148,12 +141,10 @@ test('past the line the marker stays on its last stop, above it the marker is ba
   await page.goto('/');
   const here = page.locator('[data-map-here]');
   const now = (await here.textContent()) ?? '';
-  // Jumps, not scrolling: no stop passes through the middle of the screen on the way.
   await page.keyboard.press('End');
   await expect(here).toHaveText('UNIR');
   await page.locator('.site-nav a[href="/#projects"]').click();
   await expect(here).toHaveText(now);
-  // A station link names the stop it jumped to, not the one after it.
   const ibm = page.locator('[data-station="ibm"]');
   await ibm.click();
   await expect(here).toHaveText((await ibm.getAttribute('data-here')) ?? '');
@@ -165,7 +156,6 @@ test('the line map is one Tab stop: Tab lands on now, the arrow keys ride the li
   await page.locator('.site-header .name').focus();
   await page.keyboard.press('Tab');
   await expect(page.locator('[data-station="modo-fde"]')).toBeFocused();
-  // The marker sits on that station; the focus ring has to show around it, not under it.
   const ring = await page.locator('[data-station="modo-fde"] .hit').boundingBox();
   const marker = await page.locator('[data-marker]').boundingBox();
   expect(ring && marker && ring.width).toBeGreaterThan(marker?.width ?? 0);
@@ -175,7 +165,6 @@ test('the line map is one Tab stop: Tab lands on now, the arrow keys ride the li
   await expect(page.locator('[data-station="unir"]')).toBeFocused();
   await page.keyboard.press('Home');
   await expect(page.locator('[data-station="utn"]')).toBeFocused();
-  // One stop, then on to the nav.
   await page.keyboard.press('Tab');
   await expect(page.locator('.site-nav a').first()).toBeFocused();
 });
@@ -190,7 +179,6 @@ test('reduced motion keeps every Nico still', async ({ browser }) => {
     .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).currentSrc));
   expect(sources.length).toBeGreaterThan(0);
   for (const src of sources) expect(src).toMatch(/-still\.webp$/);
-  // The OS already holds everything still, so there is nothing for the header button to pause.
   await expect(page.locator('button.still')).toBeHidden();
   await page.close();
 });
@@ -199,7 +187,6 @@ test('without JavaScript the whole story is there', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   await page.goto('/');
   await expect(page.locator('[data-stop]')).toHaveCount(8);
-  // Folding the earlier stops is a phone enhancement; without JS every stop stays in view.
   await expect(page.locator('.fold')).toBeHidden();
   await expect(page.locator('#st-utn')).toBeVisible();
   await expect(page.locator('.ad')).toHaveCount(6);

@@ -1,6 +1,4 @@
 ---
-// Nico, the owner's character, as a transparent loop: the still (frame 0) is the src, and ride.ts swaps in the loop
-// once it nears the viewport. Sizes are the exported WebPs'. Decorative, so no alt text.
 const sizes = {
   phones: [421, 600],
   laptop: [416, 400],
@@ -12,11 +10,8 @@ const sizes = {
 
 interface Props {
   pose: keyof typeof sizes;
-  /** The parent's own hook for placing him; Astro passes the parent's style scope along with it. */
   class?: string;
-  /** In the first screen, so it loads now instead of lazily. */
   eager?: boolean;
-  /** The page's LCP image. */
   priority?: boolean;
 }
 const { pose, class: className, eager = false, priority = false } = Astro.props;

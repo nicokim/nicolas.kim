@@ -1,6 +1,4 @@
 ---
-// One project, as a full carriage poster: the ad from the home grown into a page, then how it works, then the next
-// stop on the line of projects.
 import { type Project, projects } from '../data/projects';
 import { type Locale, localePath, ui } from '../i18n';
 import Base from '../layouts/Base.astro';
@@ -19,7 +17,6 @@ const page = (slug: string) => localePath(locale, `/projects/${slug}`);
 const next = projects[(projects.indexOf(p) + 1) % projects.length] ?? p;
 
 const fill = p.tone ?? 'tee';
-// A package's release reads right after its language, the first fact.
 const release = p.version ? [{ label: { en: 'PyPI', es: 'PyPI' }, value: p.version }] : [];
 const facts = [...p.facts.slice(0, 1), ...release, ...p.facts.slice(1)];
 ---

@@ -26,8 +26,6 @@ const inference = [
   'omnivoice-tts-inference',
   'exllamav3-inference',
 ].map(get);
-// After MODO the ads pair up at half width, each pair measured to near the same height (Bimova with Sun Bros,
-// Rust cores with Inference), and Voice agent takes its own row between them, split like MODO.
 const ads = [
   { key: 'bimova', x: get('bimova') },
   { key: 'sun-bros-bazar', x: get('sun-bros-bazar') },
@@ -37,12 +35,10 @@ const ads = [
 ] as const;
 const page = (slug: string) => localePath(locale, `/projects/${slug}`);
 const span = (years: string) => years.replace(/-$/, `-${t.now}`).replace('-', ' – ');
-// Stops before the current employer fold behind one button on phones (only with JS; without it all stay open).
 const split = stations.findIndex((s) => s.org === stations.at(-1)?.org);
 const earlier = stations.slice(0, Math.max(split, 0));
 const earlierYears = `${earlier[0]?.years.slice(0, 4)} – ${earlier.at(-1)?.years.slice(-4)}`;
 
-// The far and near city: one 1328-unit stretch, drawn three times so the strip can slide a full stretch and loop.
 const far =
   'M0 440V300h70v-40h60v60h50v-90h40l20-40 20 40v120h60v-30h80v50h70V300h50v80h90v-40h60v60h70V250h30v150h80v-50h70v70h60v-80h90v40h70V440Z';
 const near = 'M0 440v-80h120v-36h90v50h110v-70h70v80h140v-30h100v44h120v-60h90v70h130v-40h110v50h128v52Z';
@@ -317,13 +313,10 @@ const lit = [
 </Base>
 
 <style>
-/* The carriage: rail, window with the city sliding past, the name as an opening title, the wall with the board. */
 .hero {
   position: relative;
   padding-top: 2.6rem;
   overflow-x: clip;
-  /* On a short screen (a 1366x768 laptop, a tablet held sideways) the window gives up height so LinkedIn stays in the
-     first screen: 2.6rem of rail above it, about 26rem of wall, board and buttons below (measured at 1024-1440). */
   --window: clamp(10rem, min(32vh, 100vh - var(--header) - 28.6rem), 22rem);
 }
 .rail {
@@ -374,8 +367,6 @@ const lit = [
   aspect-ratio: 3984 / 440;
   will-change: transform;
 }
-/* Only the near city boils: the far strip slides too slowly for its wobble to read, and boiling both doubled the
-     hero's per-tick filter cost (measured: dropped frames at 1440 wide). */
 .city.near {
   filter: var(--boil);
 }
@@ -410,7 +401,6 @@ const lit = [
   z-index: 2;
   left: calc(var(--gutter) + clamp(0.75rem, 4.5vw, 4.5rem));
   top: calc(2.6rem + clamp(1.25rem, 5vh, 3rem));
-  /* Sized by the width, but never taller than the window it sits in. */
   font-size: min(clamp(2.75rem, 1rem + 7.6vw, 7.5rem), 0.46 * var(--window));
   line-height: 0.92;
   text-transform: uppercase;
@@ -421,7 +411,6 @@ const lit = [
 .title span {
   display: block;
 }
-/* KIM in skin: tan vanished into the dusk at the bottom of the sky, and skin keeps the name two-toned. */
 .title span + span {
   margin-left: 1.05em;
   -webkit-text-fill-color: var(--skin);
@@ -501,7 +490,6 @@ const lit = [
   .hero {
     --window: 14rem;
   }
-  /* Nico stands in the window's right corner so the whole ad, LinkedIn included, fits the first screen. */
   .wall {
     padding-top: 1.25rem;
   }
@@ -518,7 +506,6 @@ const lit = [
     height: 13.5rem;
     margin: 0;
   }
-  /* 16px: the floor for reading on a phone, a step between the scale's label and body sizes. */
   .statement,
   .proof {
     font-size: 1rem;
@@ -534,12 +521,10 @@ const lit = [
   }
 }
 @media (max-width: 30rem) {
-  /* The sun sets between KIM and Nico instead of haloing his head. */
   .sun {
     right: 36%;
     bottom: 18%;
   }
-  /* Nico scales with the phone and leans on the window frame, so his headphones clear the S of NICOLAS. */
   .phones {
     --h: min(13.5rem, 46vw);
     right: -0.25rem;
@@ -548,13 +533,11 @@ const lit = [
   }
 }
 
-/* The carriage ads: what he builds, framed like the posters above the seats. */
 .ads {
   position: relative;
   padding: 1.5rem 0 var(--space-4);
   background: var(--grain), var(--tan);
 }
-/* The wall ends on an ink seam, like every other edge of the carriage. */
 .ads::after {
   content: "";
   position: absolute;
@@ -604,7 +587,6 @@ const lit = [
 .ad::before {
   transform: rotate(var(--tilt));
 }
-/* The doodle is rendered by Doodle.astro, outside this component's scope. */
 .ad :global(.doodle) {
   position: absolute;
   top: -1.4rem;
@@ -656,7 +638,6 @@ const lit = [
   font-size: var(--step--1);
   font-variant-numeric: tabular-nums;
 }
-/* The package ads are tickets: a dashed tear line from edge to edge, with a notch bitten out at each end. */
 .tear {
   position: relative;
   margin-inline: calc(-1 * var(--pad));
@@ -686,17 +667,14 @@ const lit = [
 .sub p {
   margin-top: 0.35rem;
 }
-/* The last package sits on the ad's bottom line like every other ad; spare height goes between packages. */
 .sub:last-child {
   margin-top: auto;
 }
-/* Named like the Rust packages beside them; the last one sits on the ad's bottom line, spare height between them. */
 .pkgs {
   flex-grow: 1;
   list-style: none;
   display: grid;
   align-content: space-between;
-  /* Room for each package's 44px tap without overlapping the next one's (see .pkgs a::after). */
   gap: 1rem;
 }
 .pkgs li {
@@ -705,8 +683,6 @@ const lit = [
   align-items: baseline;
   gap: 0.15rem 0.6rem;
 }
-/* The project links keep their drawn size but take a 44px tap: they measured 29-35px tall on a phone. Packages sit
-   1rem apart, so each one's tap area stops short of the next. */
 .pkgs a {
   position: relative;
   font-family: var(--font-display);
@@ -729,7 +705,6 @@ const lit = [
   position: absolute;
   inset: -0.5rem -0.25rem;
 }
-/* Full-row ads split like the long ads above a carriage's windows: the name on the left, the line that sells it on the right. */
 .ad.modo,
 .ad.voice-agent {
   grid-column: 1 / -1;
@@ -737,7 +712,6 @@ const lit = [
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   column-gap: clamp(2rem, 5vw, 5rem);
 }
-/* The current role spans the wall: its result reads first, as the line beside the name. */
 .ad.modo {
   --fill: var(--navy);
   --tilt: -0.3deg;
@@ -761,7 +735,6 @@ const lit = [
   max-width: 36ch;
   text-wrap: balance;
 }
-/* The number that proves adoption, circled by hand in marker, the way a real ad would push it. */
 .circled {
   position: relative;
   margin-inline: 0.2em;
@@ -794,7 +767,6 @@ const lit = [
   --fill: var(--skin);
   --tilt: 0.5deg;
 }
-/* Side by side, Bimova and Sun Bros hang from the carriage's ceiling rail on two cords each. */
 @media (min-width: 60.001rem) {
   .bimova,
   .sun-bros-bazar {
@@ -830,14 +802,12 @@ const lit = [
   color: var(--tee);
   grid-template-rows: auto auto 1fr;
 }
-/* Name, kind and links stack in the left column on their own; the summary takes the right one. */
 .voice-agent .summary {
   grid-column: 2;
   grid-row: 1 / -1;
   align-self: center;
   font-size: var(--step-1);
 }
-/* A full-row ad keeps its paragraphs to a reading measure. */
 .ad > p {
   max-width: 65ch;
 }
@@ -863,8 +833,6 @@ const lit = [
   }
 }
 
-/* The carriage notice: how he works. */
-/* After the career line's loose text, not a wall edge: the late window needs a fuller break to open the section. */
 .notice-sec {
   padding-top: var(--space-5);
 }
@@ -876,22 +844,18 @@ const lit = [
 .late .view {
   background: linear-gradient(var(--navy) 0%, var(--denim) 45%, var(--skin) 100%);
 }
-/* Taller than the window, so one stretch of city always covers it while it slides. */
 .late .city {
   height: 175%;
 }
-/* Night haze: the far city goes pale, the near one dark with its windows lit. */
 .late .far g {
   fill: var(--tan-2);
 }
 .late .city.near {
   filter: none;
 }
-/* The header button pauses the ride; the city stops where it is. */
 :global(:root[data-still]) .city {
   animation-play-state: paused;
 }
-/* Late on the ride Nico has fallen asleep at his laptop, in front of the window; the desk stands below the frame. */
 .sleep {
   position: absolute;
   z-index: 2;
@@ -959,8 +923,6 @@ const lit = [
   }
 }
 
-/* The line: station by station, Nico pointing along it while the map's marker follows. */
-/* Right after the ad wall: its ink seam already closes that section, so the full section break would read as a gap. */
 .line {
   padding-top: var(--space-5);
 }
@@ -973,7 +935,6 @@ const lit = [
   position: sticky;
   top: calc(var(--header) + 2rem);
   align-self: start;
-  /* Set by ride.ts: the sticky ride ends with Nico beside the now ticket. Without JS he rides to the end. */
   margin-bottom: var(--park, 0px);
 }
 .line h2 {
@@ -990,7 +951,6 @@ const lit = [
 .stop {
   position: relative;
   padding: 0 0 var(--space-4) 4.25rem;
-  /* A station link lands its stop in the band ride.ts watches (40-55% down the screen), so the map names the stop you jumped to. */
   scroll-margin-top: calc(42vh - var(--header) - 1rem);
 }
 .stop::after {
@@ -1072,14 +1032,12 @@ const lit = [
   margin-top: 0.5rem;
   max-width: 62ch;
 }
-/* Same employer as the stop before: the role alone, close under it. */
 .stop:has(+ .same) {
   padding-bottom: var(--space-3);
 }
 .same .role {
   margin-top: 0;
 }
-/* Now: the stop the whole line rides to, on its own drawn ticket. */
 .ticket {
   width: fit-content;
   margin: -0.9rem 0 0 -1.25rem;
@@ -1152,7 +1110,6 @@ const lit = [
 </style>
 
 <script>
-// On phones the stops before the current employer fold behind one button; the CSS folds only below 52rem.
 const list = document.querySelector<HTMLOListElement>('[data-fold-list]');
 const open = list?.querySelector<HTMLButtonElement>('.fold-open');
 if (list && open) {

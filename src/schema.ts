@@ -1,5 +1,3 @@
-// JSON-LD graph pieces. One Person entity with a stable @id, referenced from every page,
-// so search engines and AI assistants resolve every project to the same author.
 import type { Project } from './data/projects';
 import { type Locale, langTag, links, localePath, ui } from './i18n';
 

@@ -1,4 +1,3 @@
-// llms.txt (llmstxt.org): the site in plain Markdown for AI assistants, generated from the same data as the pages.
 import type { APIRoute } from 'astro';
 import { about, certifications, languages, skills, stations, underConstruction } from '../data/career';
 import { projects } from '../data/projects';

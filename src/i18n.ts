@@ -1,11 +1,9 @@
 export const locales = ['en', 'es'] as const;
 export type Locale = (typeof locales)[number];
 
-/** BCP 47 tags for <html lang>, hreflang and og:locale. */
 export const langTag: Record<Locale, string> = { en: 'en', es: 'es-AR' };
 export const ogLocale: Record<Locale, string> = { en: 'en_US', es: 'es_AR' };
 
-/** Path of the same page in a locale: '/projects/x' ↔ '/es/projects/x'. */
 export const localePath = (locale: Locale, path = '/') => {
   const clean = path === '/' ? '' : path;
   return locale === 'en' ? clean || '/' : `/es${clean}`;

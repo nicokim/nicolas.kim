@@ -1,12 +1,9 @@
 ---
-// The header is the line map: every role is a station placed by its start date, so each stretch lasts as long as
-// the role did. FDE is lit (now), UNIR is dashed (next). ride.ts moves the marker to the station in view.
 import { stations, underConstruction } from '../data/career';
 import { type Locale, ui } from '../i18n';
 
 interface Props {
   locale: Locale;
-  /** Home path of this locale, so stations link to their stop on the home page. */
   home: string;
 }
 const { locale, home } = Astro.props;
@@ -21,17 +18,14 @@ const PAD = 16;
 const FROM = 2015;
 const TO = 2027.4;
 const x = (y: number) => Math.round(PAD + ((y - FROM) / (TO - FROM)) * (W - 2 * PAD));
-// Labels alternate above the track where two stops sit too close to share a side.
 const above = new Set(['ibm', 'prodigio-devops', 'modo-ai', 'unir']);
 const yy = (d: string) => `’${d.slice(2, 4)}`;
-// On a phone the map has no labels, so the one beside it names the stop in view with its whole stretch: IBM ’19–’20.
 const stretch = (s: (typeof stations)[number]) => {
   const from = yy(s.start);
   const to = s.end ? yy(s.end) : t.now;
   return `${s.short} ${from === to ? from : `${from}–${to}`}`;
 };
 
-// Each station link is named by its <title> (also the hover tooltip): the visible label first (WCAG 2.5.3), then the stop.
 const stops = stations.map((s, i) => {
   const label = i === stations.length - 1 ? `${s.short} · ${t.now}` : `${s.short} ${yy(s.start)}`;
   return {
@@ -55,7 +49,6 @@ const next = {
 <svg class="map" viewBox={`0 0 ${W} 72`} data-map>
   <title>{t.line}</title>
   <g class="ink" aria-hidden="true">
-    <!-- gives the group a real height, or the filter region (a share of the bounding box) would be zero tall -->
     <rect width={W} height="72" fill="none"></rect>
     <path
       class="track-ink"
@@ -136,8 +129,6 @@ const next = {
   height: auto;
   overflow: visible;
 }
-/* On its own header row (Base.astro, 48-75rem) the map keeps its desktop size, centred, instead of growing with the
-   width: the sticky header stays one height and the labels stay 15px. */
 @media (min-width: 48.001rem) and (max-width: 75rem) {
   .map {
     height: 4.5rem;
@@ -157,7 +148,6 @@ a:hover .hit,
 a:focus-visible .hit {
   fill: color-mix(in oklab, var(--denim) 22%, transparent);
 }
-/* Tab lands on the station being read, under the marker (outer edge r 23), so the ring is drawn outside it. */
 a:focus-visible .hit {
   stroke: var(--ink);
   fill: color-mix(in oklab, var(--denim) 30%, transparent);
@@ -173,7 +163,6 @@ a:focus-visible {
 .map-label {
   font-family: var(--font-body);
   font-weight: 800;
-  /* SVG units: the map renders near 1:1 at 1440 wide, about 13px at 1280. */
   font-size: var(--step--1);
   fill: var(--ink);
 }
@@ -189,10 +178,7 @@ a:focus-visible {
     transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
-/* On a phone the map shrinks to a dot line: thicken it so it still reads as a line. */
 @media (max-width: 48rem) {
-  /* Stations sit too close for 24px touch targets here, so on phones the map is a progress line, not a menu;
-     screen readers still get the links, and every stop is in the page below. */
   .map {
     max-height: 2.75rem;
   }
@@ -209,7 +195,6 @@ a:focus-visible {
   .here {
     display: block;
     flex: none;
-    /* As wide as the longest stretch (Prodigio ’20–’23, 8.53em), so the strip beside it never resizes mid-scroll. */
     min-width: 8.6em;
     font-weight: 800;
     font-size: var(--step--1);

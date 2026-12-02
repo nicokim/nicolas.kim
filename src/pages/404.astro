@@ -4,8 +4,6 @@ import NotFound from '../components/NotFound.astro';
 
 <NotFound locale="en">
   <script is:inline slot="head">
-  // Vercel serves this one 404.html for every missing path; a miss under /es hops to the Spanish one before paint.
-  // The missing URL itself still answered 404, so crawlers see the right status.
   if (/^\/es(\/|$)/.test(location.pathname) && location.pathname !== '/es/404') location.replace('/es/404');
   </script>
 </NotFound>

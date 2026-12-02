@@ -3,13 +3,11 @@ import { type Locale, langTag, localePath, locales, ogLocale } from '../i18n';
 
 interface Props {
   locale: Locale;
-  /** Locale-neutral path, e.g. '/' or '/projects/bimova'. */
   path: string;
   title: string;
   description: string;
   image: string;
   jsonLd: Record<string, unknown>[];
-  /** Pages that must not be indexed (the 404). */
   noindex?: boolean;
 }
 

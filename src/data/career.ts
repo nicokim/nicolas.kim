@@ -1,4 +1,3 @@
-// Source: Nicolas's CV (Dec 2026) and his confirmed answers. PRODUCT.md › Evidence on Hand.
 import type { T } from './projects';
 
 const t = (en: string, es: string): T => ({ en, es });
@@ -6,19 +5,15 @@ const t = (en: string, es: string): T => ({ en, es });
 export interface Station {
   id: string;
   org: string;
-  /** Full name where the short one is not enough (the CV). */
   orgName?: string;
-  /** Label on the line map, e.g. "UTN" or "AI Eng". */
   short: string;
   role: T;
   years: string;
-  /** ISO dates for <time>. */
   start: string;
   end?: string;
   detail: T;
 }
 
-/** The line, oldest station first. Each stretch of the map lasts as long as the role did. */
 export const stations: Station[] = [
   {
     id: 'utn',
@@ -113,7 +108,6 @@ export const stations: Station[] = [
   },
 ];
 
-/** The next stop, still being built. */
 export const underConstruction = {
   org: 'UNIR',
   role: t('Master’s in Artificial Intelligence', 'Máster en Inteligencia Artificial'),
@@ -125,7 +119,6 @@ export const certifications = [
   'DeepLearning.AI · Linear Algebra for Machine Learning and Data Science',
 ];
 
-/** Skills for the CV, each backed by a role or project above. */
 export const skills: { area: T; items: string }[] = [
   {
     area: t('AI and agents', 'IA y agentes'),
@@ -148,14 +141,11 @@ export const languages = t(
   'Español (nativo) · Inglés (profesional)',
 );
 
-// Whole years since his first job on the line (IBM, Sept 2019), counted at build time so each deploy keeps it current.
 const yearsIn = Math.floor(
   (Date.now() - Date.parse(stations.find((s) => s.id === 'ibm')?.start ?? '')) / (365.25 * 864e5),
 );
 
-// Copy follows his LinkedIn summary, shortened where needed.
 export const about = {
-  // Same length as the line it replaced: in Spanish at 390px one more line pushes LinkedIn off the first screen.
   role: t(
     `${yearsIn} years in software, now MODO's first Forward Deployed Engineer.`,
     `${yearsIn} años en software, hoy el primer Forward Deployed Engineer de MODO.`,
@@ -179,12 +169,10 @@ export const about = {
     'Interested in agentic AI in production, evals, and how organizations actually adopt AI.',
     'Me interesan la IA agéntica en producción, los evals y cómo las organizaciones adoptan IA de verdad.',
   ),
-  /** The proof under the hero statement: the result, short enough for a phone's first screen. */
   proof: t(
     'Legal agents at MODO: each case went from hours to under five minutes.',
     'Agentes legales en MODO: cada caso pasó de horas a menos de cinco minutos.',
   ),
-  /** The result the MODO ad leads with (CV). */
   modoResult: t(
     'Legal agents for court orders and consumer-protection claims: each case went from hours of manual work to under five minutes, and about 80 % of the lawyers use them.',
     'Agentes legales para oficios y reclamos de defensa del consumidor: cada caso pasó de horas de trabajo manual a menos de cinco minutos, y cerca del 80 % de los abogados los usa.',
