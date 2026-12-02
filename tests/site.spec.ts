@@ -53,6 +53,19 @@ test('no email or phone anywhere: contact is LinkedIn and GitHub only', async ({
   }
 });
 
+test('nothing is named like an ad, so ad blockers leave every page whole', async ({ page }) => {
+  for (const { path } of pages) {
+    await page.goto(path);
+    const names = await page.evaluate(() =>
+      [...document.querySelectorAll('[class], [id]')].flatMap((e) => [...e.classList, e.id]),
+    );
+    expect(
+      names.filter((n) => /(^|[-_])(ads?|advert\w*|sponsor\w*|banner)([-_]|$)/i.test(n)),
+      path,
+    ).toEqual([]);
+  }
+});
+
 test('404 speaks the language of the missing path', async ({ page }) => {
   let res = await page.goto('/no-such-page');
   expect(res?.status()).toBe(404);
@@ -77,7 +90,7 @@ for (const path of ['/', '/es']) {
     const box = await page.locator('.board .btn.primary').boundingBox();
     expect(box && box.y + box.height).toBeLessThanOrEqual(844);
     await expect(page.locator('.board .role')).toHaveText(/^\d+ (years in|años en) software/);
-    const short = await page.locator('.ad h3 a, .ad h4 a, .pkgs a').evaluateAll((links) =>
+    const short = await page.locator('.card h3 a, .card h4 a, .pkgs a').evaluateAll((links) =>
       links
         .filter((a) => {
           a.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -203,7 +216,7 @@ test('without JavaScript the whole story is there', async ({ browser }) => {
   await expect(page.locator('[data-stop]').last()).toHaveAttribute('data-stop', 'utn');
   await expect(page.locator('.fold')).toBeHidden();
   await expect(page.locator('#st-utn')).toBeVisible();
-  await expect(page.locator('.ad')).toHaveCount(6);
+  await expect(page.locator('.card')).toHaveCount(6);
   await expect(page.locator('button.still')).toBeHidden();
   expect(await overflowX(page)).toBe(0);
   await page.close();

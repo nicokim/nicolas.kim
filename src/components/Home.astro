@@ -116,9 +116,9 @@ const lit = [
     </div>
   </section>
 
-  <section id="projects" class="ads" aria-labelledby="projects-title">
+  <section id="projects" class="work" aria-labelledby="projects-title">
     <div class="wrap">
-      <div class="ads-head">
+      <div class="work-head">
         <div>
           <h2 id="projects-title" class="lettering">{t.projectsTitle}</h2>
           <p class="lead">{t.projectsLead}</p>
@@ -126,8 +126,8 @@ const lit = [
         <Nico pose="laptop" />
       </div>
 
-      <div class="ad-grid">
-        <article class="ad drawn modo on-dark">
+      <div class="cards">
+        <article class="card drawn modo on-dark">
           <Doodle name={modo.doodle} />
           <h3><a href={page(modo.slug)}>{modo.name}</a></h3>
           <p class="kind">{modo.kind[locale]}</p>
@@ -137,7 +137,7 @@ const lit = [
               .map((part, i) => (i % 2 ? <span class="circled">{part}</span> : part))}
           </p>
           <p class="stack">LangGraph · LangChain · MCP · evals · human-in-the-loop</p>
-          <ul class="ad-links">
+          <ul class="card-links">
             {modo.links.map((l) => (
               <li>
                 <a href={l.href}>
@@ -151,7 +151,7 @@ const lit = [
 
         {ads.map((a) =>
           a.key === 'rust' ? (
-            <article class="ad drawn rust">
+            <article class="card drawn rust">
               <Doodle name="gear" />
               <h3>{t.rustTitle}</h3>
               {rust.map((x, i) => (
@@ -164,7 +164,7 @@ const lit = [
               ))}
             </article>
           ) : a.key === 'inference' ? (
-            <article class="ad drawn inference">
+            <article class="card drawn inference">
               <Doodle name="chip" />
               <h3>{t.inferenceTitle}</h3>
               <p>{t.inferenceLead}</p>
@@ -178,7 +178,7 @@ const lit = [
               </ul>
             </article>
           ) : (
-            <article class:list={['ad drawn', a.key, { 'on-dark': a.key === 'voice-agent' }]}>
+            <article class:list={['card drawn', a.key, { 'on-dark': a.key === 'voice-agent' }]}>
               <Doodle name={a.x.doodle} />
               <h3>
                 <a href={page(a.x.slug)}>{a.x.name}</a>
@@ -186,7 +186,7 @@ const lit = [
               <p class="kind">{a.x.kind[locale]}</p>
               <p class="summary">{a.x.summary[locale]}</p>
               {a.x.links.length > 0 && (
-                <ul class="ad-links">
+                <ul class="card-links">
                   {a.x.links.map((l) => (
                     <li>
                       <a href={l.href}>
@@ -510,12 +510,12 @@ const lit = [
   }
 }
 
-.ads {
+.work {
   position: relative;
   padding: 1.5rem 0 var(--space-4);
   background: var(--grain), var(--tan);
 }
-.ads::after {
+.work::after {
   content: "";
   position: absolute;
   inset: auto 0 -3px;
@@ -523,13 +523,13 @@ const lit = [
   background: var(--ink);
   filter: var(--boil);
 }
-.ads-head {
+.work-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: var(--space-3);
 }
-.ads h2 {
+.work h2 {
   font-size: var(--step-3);
 }
 .lead {
@@ -544,14 +544,14 @@ const lit = [
   width: clamp(11rem, 22vw, 19rem);
   margin: 0 4% -3.4rem 0;
 }
-.ad-grid {
+.cards {
   --gap: clamp(1.5rem, 2.6vw, 2.5rem);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--gap);
   margin-top: var(--space-2);
 }
-.ad {
+.card {
   --tilt: 0.4deg;
   --pad: clamp(1.4rem, 2.6vw, 2.25rem);
   grid-column: span 6;
@@ -561,10 +561,10 @@ const lit = [
   border-radius: 1.4rem;
   padding: var(--pad);
 }
-.ad::before {
+.card::before {
   transform: rotate(var(--tilt));
 }
-.ad :global(.doodle) {
+.card :global(.doodle) {
   position: absolute;
   top: -1.4rem;
   right: 1.25rem;
@@ -572,11 +572,11 @@ const lit = [
   height: 4.25rem;
   rotate: 7deg;
 }
-.ad h3 {
+.card h3 {
   font-size: var(--step-2);
   padding-right: 4.5rem;
 }
-.ad h4 {
+.card h4 {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--step-1);
@@ -594,7 +594,7 @@ const lit = [
 .stack {
   font-size: var(--step--1);
 }
-.ad-links {
+.card-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.4rem;
@@ -603,7 +603,7 @@ const lit = [
   list-style: none;
   font-weight: 800;
 }
-.ad-links a {
+.card-links a {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -671,25 +671,25 @@ const lit = [
   position: absolute;
   inset: -0.4rem -0.25rem;
 }
-.ad h3 a,
-.ad h4 a {
+.card h3 a,
+.card h4 a {
   position: relative;
   text-decoration-thickness: 0.08em;
 }
-.ad h3 a::after,
-.ad h4 a::after {
+.card h3 a::after,
+.card h4 a::after {
   content: "";
   position: absolute;
   inset: -0.5rem -0.25rem;
 }
-.ad.modo,
-.ad.voice-agent {
+.card.modo,
+.card.voice-agent {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   column-gap: clamp(2rem, 5vw, 5rem);
 }
-.ad.modo {
+.card.modo {
   --fill: var(--navy);
   --tilt: -0.3deg;
   grid-template-rows: auto auto 1fr auto;
@@ -731,10 +731,10 @@ const lit = [
 .modo .stack {
   grid-area: stack;
 }
-.modo .ad-links {
+.modo .card-links {
   grid-area: links;
 }
-.ad.modo a {
+.card.modo a {
   text-decoration-color: var(--skin);
 }
 .bimova {
@@ -767,7 +767,7 @@ const lit = [
   --fill: var(--denim);
   --tilt: -0.4deg;
 }
-.ad.rust a {
+.card.rust a {
   text-decoration-color: var(--ink);
 }
 .inference {
@@ -785,15 +785,15 @@ const lit = [
   align-self: center;
   font-size: var(--step-1);
 }
-.ad > p {
+.card > p {
   max-width: 65ch;
 }
 @media (max-width: 60rem) {
-  .ad-grid > .ad {
+  .cards > .card {
     grid-column: 1 / -1;
   }
-  .ad.modo,
-  .ad.voice-agent {
+  .card.modo,
+  .card.voice-agent {
     display: flex;
   }
   .voice-agent .summary {
@@ -801,7 +801,7 @@ const lit = [
   }
 }
 @media (max-width: 40rem) {
-  .ads-head {
+  .work-head {
     grid-template-columns: 1fr;
   }
   .laptop {
