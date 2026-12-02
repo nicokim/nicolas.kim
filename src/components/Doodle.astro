@@ -1,0 +1,75 @@
+---
+// Small ink drawings for the carriage ads, in the same line and colours as Nico: 4-unit ink on a 64 grid.
+import type { Project } from '../data/projects';
+
+interface Props {
+  name: Project['doodle'];
+}
+const { name } = Astro.props;
+
+// Eight-tooth gear, outer radius 23, root radius 17.
+const gear = Array.from({ length: 16 }, (_, i) => {
+  const r = i % 2 ? 17 : 23;
+  return [-0.17, 0.17].map((d) => {
+    const a = ((i + d) * Math.PI) / 8;
+    return `${(32 + r * Math.cos(a)).toFixed(1)} ${(32 + r * Math.sin(a)).toFixed(1)}`;
+  });
+})
+  .flat()
+  .join('L');
+---
+
+<svg class="doodle" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="#040303" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    {name === 'legal' && (
+      <>
+        <path d="M14 7h23l12 12v38H14z" fill="#f7f7f7" />
+        <path d="M37 7v12h12M21 28h18M21 36h18M21 44h9" />
+        <circle cx="46" cy="47" r="11" fill="#6485a6" />
+        <path d="m41 47 4 4 7-8" />
+      </>
+    )}
+    {name === 'building' && (
+      <>
+        <path d="M10 30 32 12l22 18v26H10z" fill="#e0ccaf" />
+        <path d="M27 56V42h10v14" fill="#6485a6" />
+        <path d="M16 35h7v7h-7zM41 35h7v7h-7z" fill="#fddbc2" />
+        <path d="M6 33 32 10l26 23" />
+      </>
+    )}
+    {name === 'bag' && (
+      <>
+        <path d="M12 24h40l-4 33H16z" fill="#fddbc2" />
+        <path d="M23 30v-9a9 9 0 0 1 18 0v9" />
+        <circle cx="23" cy="31" r="1.5" fill="#040303" />
+        <circle cx="41" cy="31" r="1.5" fill="#040303" />
+      </>
+    )}
+    {name === 'gear' && (
+      <>
+        <path d={`M${gear}Z`} fill="#e0ccaf" />
+        <circle cx="32" cy="32" r="7" fill="#f7f7f7" />
+      </>
+    )}
+    {name === 'chip' && (
+      <>
+        <path d="M23 8v8M32 8v8M41 8v8M23 48v8M32 48v8M41 48v8M8 23h8M8 32h8M8 41h8M48 23h8M48 32h8M48 41h8" />
+        <rect x="16" y="16" width="32" height="32" rx="5" fill="#f7f7f7" />
+        <rect x="24" y="24" width="16" height="16" rx="2" fill="#6485a6" />
+      </>
+    )}
+    {name === 'mic' && (
+      <>
+        <rect x="24" y="6" width="16" height="30" rx="8" fill="#6485a6" />
+        <path d="M16 30a16 16 0 0 0 32 0M32 46v10M23 57h18M9 17q-5 11 0 22M55 17q5 11 0 22" />
+      </>
+    )}
+  </g>
+</svg>
+
+<style>
+.doodle {
+  flex: none;
+  filter: var(--boil);
+}
+</style>

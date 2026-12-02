@@ -1,0 +1,291 @@
+---
+// The CV as a page: the same facts as the home, set as one printable sheet. No phone or email, by design.
+import { about, certifications, languages, skills, stations, underConstruction } from '../data/career';
+import { projects } from '../data/projects';
+import { type Locale, langTag, links, localePath, ui } from '../i18n';
+import Base from '../layouts/Base.astro';
+import { person } from '../schema';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = ui[locale];
+const month = new Intl.DateTimeFormat(langTag[locale], { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const when = (d: string) => (d.length === 4 ? d : month.format(new Date(`${d}-01T00:00:00Z`)));
+const utn = stations.find((s) => s.id === 'utn');
+const jobs = stations.filter((s) => s.id !== 'utn').reverse();
+const selected = [
+  'bimova',
+  'bostie',
+  'pyaudiocast',
+  'sun-bros-bazar',
+  'voice-agent',
+  'exllamav3-inference',
+  'indextts25-inference',
+]
+  .map((slug) => projects.find((p) => p.slug === slug))
+  .filter((p) => p !== undefined);
+const home = new URL(localePath(locale, '/'), import.meta.env.SITE).href;
+/** 'https://www.linkedin.com/in/x/' → 'linkedin.com/in/x' */
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?|\/$/g, '');
+---
+
+<Base
+  locale={locale}
+  path="/cv"
+  title={t.cvTitle}
+  description={t.cvDescription}
+  og="/cv"
+  jsonLd={[person(locale)]}
+>
+  <div class="wrap page">
+    <article class="sheet drawn">
+      <header class="head">
+        <h1 class="lettering">Nicolas Kim</h1>
+        <p class="role">{about.role[locale]}</p>
+        <ul class="contact">
+          <li>{t.based}</li>
+          <li><a href={home}>{bare(home)}</a></li>
+          <li><a href={links.linkedin} rel="me">{bare(links.linkedin)}</a></li>
+          <li><a href={links.github} rel="me">{bare(links.github)}</a></li>
+        </ul>
+        <button class="btn drawn print" type="button" data-print hidden><Icon name="doc" />{t.print}</button>
+      </header>
+
+      <section aria-labelledby="cv-summary">
+        <h2 id="cv-summary">{t.summary}</h2>
+        <p>{about.statement[locale]}</p>
+        <p>{about.notice[0]?.[locale]}</p>
+      </section>
+
+      <section aria-labelledby="cv-experience">
+        <h2 id="cv-experience">{t.experience}</h2>
+        <ol class="entries">
+          {jobs.map((s) => (
+            <li>
+              <p class="dates">
+                <time datetime={s.start}>{when(s.start)}</time> –{' '}
+                {s.end ? <time datetime={s.end}>{when(s.end)}</time> : t.now}
+              </p>
+              <div>
+                <h3>
+                  {s.role[locale]} <span class="org">· {s.org}</span>
+                </h3>
+                <p>{s.detail[locale]}</p>
+                {s.id === 'modo-fde' && <p>{about.modoResult[locale]}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="cv-education">
+        <h2 id="cv-education">{t.education}</h2>
+        <ol class="entries">
+          <li>
+            <p class="dates">{underConstruction.status[locale]}</p>
+            <div>
+              <h3>{underConstruction.role[locale]} <span class="org">· {underConstruction.org}</span></h3>
+            </div>
+          </li>
+          {utn && (
+            <li>
+              <p class="dates">{utn.years.replace('-', ' – ')}</p>
+              <div>
+                <h3>
+                  {utn.role[locale]} <span class="org">· {utn.orgName ?? utn.org}</span>
+                </h3>
+              </div>
+            </li>
+          )}
+        </ol>
+        <dl class="pairs">
+          <div>
+            <dt>{t.certifications}</dt>
+            <dd lang="en">{certifications.join(' · ')}</dd>
+          </div>
+          <div>
+            <dt>{t.languages}</dt>
+            <dd>{languages[locale]}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="cv-skills">
+        <h2 id="cv-skills">{t.skills}</h2>
+        <dl class="pairs">
+          {skills.map((s) => (
+            <div>
+              <dt>{s.area[locale]}</dt>
+              <dd>{s.items}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section aria-labelledby="cv-projects">
+        <h2 id="cv-projects">{t.selected}</h2>
+        <ul class="projects">
+          {selected.map((p) => (
+            <li>
+              <a href={localePath(locale, `/projects/${p.slug}`)}>{p.name}</a>: {p.summary[locale]}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </article>
+  </div>
+</Base>
+
+<script>
+// Print is a convenience; without JS the button stays hidden and the browser's own print works the same.
+const button = document.querySelector<HTMLButtonElement>('[data-print]');
+if (button) {
+  button.hidden = false;
+  button.addEventListener('click', () => print());
+}
+</script>
+
+<style>
+.page {
+  padding-top: var(--space-4);
+}
+.sheet {
+  max-width: 54rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  border-radius: 1.6rem;
+  display: grid;
+  gap: var(--space-4);
+}
+.head {
+  display: grid;
+  gap: 0.6rem;
+}
+.head h1 {
+  font-size: var(--step-3);
+}
+.role {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.3;
+}
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  padding: 0;
+  list-style: none;
+  font-weight: 800;
+  font-size: var(--step--1);
+}
+.contact a {
+  display: inline-block;
+  padding-block: 0.25rem;
+}
+.print {
+  justify-self: start;
+  margin-top: 0.5rem;
+}
+.print[hidden] {
+  display: none;
+}
+h2 {
+  font-size: var(--step-2);
+  padding-bottom: 0.4rem;
+  border-bottom: 4px solid var(--ink);
+}
+section > p {
+  margin-top: 0.75rem;
+  max-width: 68ch;
+}
+.entries {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.entries li {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+}
+.dates {
+  font-weight: 800;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  padding-top: 0.2rem;
+}
+h3 {
+  font-size: var(--step-1);
+  line-height: 1.3;
+}
+.org {
+  font-family: var(--font-body);
+  font-weight: 800;
+}
+.entries p:not(.dates) {
+  margin-top: 0.35rem;
+  max-width: 64ch;
+}
+.pairs {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.pairs div {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+}
+.pairs dt {
+  font-weight: 800;
+}
+.projects {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  padding-left: 1.2rem;
+}
+.projects a {
+  font-weight: 800;
+}
+@media (max-width: 40rem) {
+  .entries li,
+  .pairs div {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .page {
+    padding: 0;
+    width: auto;
+  }
+  .sheet {
+    max-width: none;
+    padding: 0;
+    gap: 1.25rem;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  .head h1 {
+    font-size: 26pt;
+  }
+  .print {
+    display: none;
+  }
+  h2 {
+    font-size: 14pt;
+  }
+  h3 {
+    font-size: 11pt;
+  }
+  .entries li,
+  .pairs div {
+    break-inside: avoid;
+  }
+}
+</style>

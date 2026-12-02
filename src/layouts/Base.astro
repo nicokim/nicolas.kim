@@ -1,0 +1,381 @@
+---
+import { Font } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import LineMap from '../components/LineMap.astro';
+import Seo from '../components/Seo.astro';
+import { type Locale, langTag, links, localePath, ui } from '../i18n';
+import '../styles/global.css';
+
+interface Props {
+  locale: Locale;
+  /** Locale-neutral path of this page. */
+  path: string;
+  title: string;
+  description: string;
+  jsonLd: Record<string, unknown>[];
+  /** Locale-neutral OG image path, without extension. */
+  og: string;
+  noindex?: boolean;
+}
+
+const { locale, path, title, description, jsonLd, og, noindex = false } = Astro.props;
+const t = ui[locale];
+const other: Locale = locale === 'en' ? 'es' : 'en';
+const home = localePath(locale, '/');
+const onVercel = process.env.VERCEL === '1';
+// The boil: fractal noise whose seed steps six times every half second (12 fps), displacing whatever it filters.
+const seeds = (s: number) => [0, 4, 8, 12, 16, 20].map((d) => s + d).join(';');
+---
+
+<!doctype html>
+<html lang={langTag[locale]}>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-body" preload />
+    <Seo
+      locale={locale}
+      path={path}
+      title={title}
+      description={description}
+      image={`/og/${locale}${og}.jpg`}
+      jsonLd={jsonLd}
+      noindex={noindex}
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#f3ebdc">
+    <slot name="head" />
+    {onVercel && <script defer src="/_vercel/insights/script.js" />}
+    {onVercel && <script defer src="/_vercel/speed-insights/script.js" />}
+  </head>
+  <body>
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="boil" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="1">
+          <animate
+            attributeName="seed"
+            values={seeds(1)}
+            dur="0.5s"
+            calcMode="discrete"
+            repeatCount="indefinite"
+          ></animate>
+        </feTurbulence>
+        <feDisplacementMap
+          in="SourceGraphic"
+          scale="4.5"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        ></feDisplacementMap>
+      </filter>
+      <filter id="boil-still" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="1"></feTurbulence>
+        <feDisplacementMap
+          in="SourceGraphic"
+          scale="4.5"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        ></feDisplacementMap>
+      </filter>
+      <filter id="boil-soft" x="-5%" y="-10%" width="110%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="2" seed="3">
+          <animate
+            attributeName="seed"
+            values={seeds(3)}
+            dur="0.5s"
+            calcMode="discrete"
+            repeatCount="indefinite"
+          ></animate>
+        </feTurbulence>
+        <feDisplacementMap
+          in="SourceGraphic"
+          scale="3.5"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        ></feDisplacementMap>
+      </filter>
+      <filter id="boil-soft-still" x="-5%" y="-10%" width="110%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="2" seed="3"></feTurbulence>
+        <feDisplacementMap
+          in="SourceGraphic"
+          scale="3.5"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        ></feDisplacementMap>
+      </filter>
+    </svg>
+
+    <a class="skip btn drawn" href="#main">{t.skip}</a>
+    <header class="site-header">
+      <a class="name" href={home}>Nicolas Kim</a>
+      <nav class="map-slot" aria-label={t.line}><LineMap locale={locale} home={home} /></nav>
+      <nav class="site-nav" aria-label={locale === 'en' ? 'Main' : 'Principal'}>
+        <ul>
+          <li><a href={`${home}#projects`}>{t.projects}</a></li>
+          <li><a href={`${home}#contact`}>{t.contact}</a></li>
+          <li>
+            <a
+              href={localePath(other, path)}
+              hreflang={langTag[other]}
+              lang={langTag[other]}
+              aria-label={t.switchLang}
+              >{t.langName}</a
+            >
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="last-stop on-dark" id="contact">
+      <div class="wrap platform">
+        <div class="sign">
+          <h2 class="plate drawn">{t.contactTitle}</h2>
+          <p>{t.contactLead}</p>
+          <div class="actions contact">
+            <a class="btn primary drawn" href={links.linkedin} rel="me"><Icon name="linkedin" />LinkedIn</a>
+            <a class="btn drawn" href={links.github} rel="me"><Icon name="github" />GitHub</a>
+            <a class="btn drawn" href={localePath(locale, '/cv')}><Icon name="doc" />{t.cv}</a>
+          </div>
+        </div>
+        <img
+          class="nico wave"
+          src="/nico/wave-still.webp"
+          data-loop="/nico/wave.webp"
+          width="301"
+          height="420"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        >
+      </div>
+      <div class="edge" aria-hidden="true"></div>
+      <p class="wrap colophon">
+        <span>Nicolas Kim · {t.based}</span>
+        <span>{t.colophon}</span>
+      </p>
+    </footer>
+  </body>
+</html>
+
+<script>
+import { initRide } from '../scripts/ride';
+
+initRide();
+</script>
+
+<style>
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -5rem;
+  z-index: 20;
+}
+.skip:focus {
+  top: 0.75rem;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.75rem);
+  min-height: var(--header);
+  padding: 0.6rem var(--gutter) 0.35rem;
+  background: var(--grain), var(--paper);
+}
+/* A phone on its side has no height to spare for a sticky map. */
+@media (max-height: 30rem) {
+  .site-header {
+    position: relative;
+  }
+}
+.site-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 5px;
+  background: var(--ink);
+  filter: var(--boil);
+}
+.name {
+  padding-block: 0.6rem;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.map-slot {
+  max-width: 52rem;
+  width: 100%;
+  justify-self: center;
+}
+.site-nav ul {
+  display: flex;
+  gap: clamp(0.9rem, 2vw, 1.75rem);
+  list-style: none;
+  padding: 0;
+}
+.site-nav a {
+  display: inline-block;
+  padding-block: 0.6rem;
+  font-weight: 800;
+  font-size: var(--step--1);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-nav a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--denim);
+}
+/* Below 75rem the map takes its own row, so its labels stay readable until a phone drops them. */
+@media (max-width: 75rem) {
+  .site-header {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    row-gap: 0;
+    padding-block: 0.5rem 0.4rem;
+  }
+  .map-slot {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
+  }
+}
+@media (max-width: 48rem) {
+  .map-slot {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+@media (max-width: 30rem) {
+  .name {
+    font-size: var(--step-0);
+  }
+  .site-nav ul {
+    gap: 0.8rem;
+  }
+}
+/* Measured in Spanish, the longest nav: at full size it overflowed the page between 369 and 384px. */
+@media (max-width: 26rem) {
+  .site-header {
+    column-gap: 0.75rem;
+  }
+  .name {
+    font-size: var(--step--1);
+  }
+  .site-nav ul {
+    gap: 0.6rem;
+  }
+}
+@media (max-width: 23rem) {
+  .site-header {
+    column-gap: 0.5rem;
+  }
+  .name {
+    white-space: normal;
+    max-width: 4.5em;
+  }
+  .site-nav ul {
+    gap: 0.5rem;
+  }
+  /* Below the scale on purpose: at 320px the Spanish nav needs it to fit. */
+  .site-nav a {
+    font-size: 0.875rem;
+  }
+}
+
+.last-stop {
+  margin-top: var(--space-6);
+  color: var(--tee);
+  background: var(--navy);
+  padding-top: var(--space-5);
+  overflow: hidden;
+}
+.platform {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+}
+.sign {
+  padding-bottom: var(--space-4);
+  max-width: 40rem;
+}
+.plate {
+  display: inline-block;
+  --fill: var(--tee);
+  color: var(--ink);
+  font-size: var(--step-3);
+  padding: 0.35em 0.7em 0.45em;
+  border-radius: 1.1rem;
+  transform: rotate(-1.5deg);
+}
+.sign p {
+  margin-top: var(--space-3);
+  font-size: var(--step-1);
+  font-weight: 800;
+  max-width: 34ch;
+}
+.sign .actions {
+  margin-top: var(--space-3);
+}
+.wave {
+  width: clamp(10rem, 22vw, 18.8rem);
+  margin-right: clamp(0rem, 6vw, 6rem);
+  margin-bottom: -1.2rem;
+  position: relative;
+  z-index: 1;
+}
+.edge {
+  height: 3.25rem;
+  background: var(--grain), var(--tan);
+  position: relative;
+}
+.edge::before {
+  content: "";
+  position: absolute;
+  inset: -3px 0 auto;
+  height: 6px;
+  background: var(--ink);
+  filter: var(--boil);
+}
+.colophon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block: 1.25rem 1.75rem;
+  font-size: var(--step--1);
+  color: var(--tan);
+}
+@media (max-width: 40rem) {
+  .platform {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+  .sign {
+    padding-bottom: 0;
+  }
+  .wave {
+    justify-self: end;
+    margin-top: -2rem;
+  }
+}
+</style>

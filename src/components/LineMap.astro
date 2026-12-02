@@ -1,0 +1,214 @@
+---
+// The header is the line map: every role is a station placed by its start date, so each stretch lasts as long as
+// the role did. FDE is lit (now), UNIR is dashed (next). ride.ts moves the marker to the station in view.
+import { stations, underConstruction } from '../data/career';
+import { type Locale, ui } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  /** Home path of this locale, so stations link to their stop on the home page. */
+  home: string;
+}
+const { locale, home } = Astro.props;
+const t = ui[locale];
+
+const year = (d: string) => {
+  const [y, m = '1'] = d.split('-');
+  return Number(y) + (Number(m) - 1) / 12;
+};
+const W = 800;
+const PAD = 16;
+const FROM = 2015;
+const TO = 2027.4;
+const x = (y: number) => Math.round(PAD + ((y - FROM) / (TO - FROM)) * (W - 2 * PAD));
+// Labels alternate above the track where two stops sit too close to share a side.
+const above = new Set(['ibm', 'prodigio-devops', 'modo-ai', 'unir']);
+const yy = (d: string) => `’${d.slice(2, 4)}`;
+
+// Each station link is named by its <title> (also the hover tooltip): the visible label first (WCAG 2.5.3), then the stop.
+const stops = stations.map((s, i) => {
+  const label = i === stations.length - 1 ? `${s.short} · ${t.now}` : `${s.short} ${yy(s.start)}`;
+  return {
+    ...s,
+    x: x(year(s.start)),
+    now: i === stations.length - 1,
+    label,
+    aria: `${label}: ${s.org}, ${s.role[locale]}, ${s.years.replace('-', '–')}${s.end ? '' : t.now}`,
+  };
+});
+const first = stops[0];
+const now = stops.at(-1);
+if (!first || !now) throw new Error('career.ts has no stations');
+const next = {
+  x: x(TO),
+  aria: `${underConstruction.org}: ${t.next}, ${underConstruction.role[locale]}, ${underConstruction.status[locale]}`,
+};
+---
+
+<svg class="map" viewBox={`0 0 ${W} 72`} data-map>
+  <title>{t.line}</title>
+  <g class="ink" aria-hidden="true">
+    <!-- gives the group a real height, or the filter region (a share of the bounding box) would be zero tall -->
+    <rect width={W} height="72" fill="none"></rect>
+    <path
+      class="track-ink"
+      d={`M${first.x} 36H${now.x}`}
+      stroke="#040303"
+      stroke-width="15"
+      stroke-linecap="round"
+    ></path>
+    <path
+      class="track"
+      d={`M${first.x} 36H${now.x}`}
+      stroke="#6485a6"
+      stroke-width="7"
+      stroke-linecap="round"
+    ></path>
+    <path
+      class="dash"
+      d={`M${now.x + 14} 36H${next.x - 10}`}
+      stroke="#040303"
+      stroke-width="5"
+      stroke-dasharray="3 9"
+      stroke-linecap="round"
+    ></path>
+  </g>
+  {stops.map((s) => (
+    <a href={`${home}#st-${s.id}`} data-station={s.id} data-x={s.x}>
+      <title>{s.aria}</title>
+      <circle class="hit" cx={s.x} cy="36" r="17" />
+      <g class="ink">
+        {s.now ? (
+          <>
+            <circle cx={s.x} cy="36" r="12" fill="#e0ccaf" stroke="#040303" stroke-width="4.5" />
+            <circle cx={s.x} cy="36" r="4.5" fill="#040303" />
+          </>
+        ) : (
+          <circle class="st" cx={s.x} cy="36" r="7.5" fill="#f7f7f7" stroke="#040303" stroke-width="4" />
+        )}
+      </g>
+      <text
+        x={s.x}
+        y={above.has(s.id) ? 11 : 69}
+        text-anchor="middle"
+        class:list={['map-label', { now: s.now }]}
+      >
+        {s.label}
+      </text>
+    </a>
+  ))}
+  <a href={`${home}#st-unir`} data-station="unir" data-x={next.x}>
+    <title>{next.aria}</title>
+    <circle class="hit" cx={next.x} cy="36" r="17" />
+    <g class="ink">
+      <circle
+        class="st"
+        cx={next.x}
+        cy="36"
+        r="8"
+        fill="#f3ebdc"
+        stroke="#040303"
+        stroke-width="4"
+        stroke-dasharray="5 4.5"
+      />
+    </g>
+    <text x={next.x - 6} y="11" text-anchor="middle" class="map-label">
+      {underConstruction.org}
+    </text>
+  </a>
+  <g class="marker ink" data-marker data-home={now.x} aria-hidden="true">
+    <circle cx={now.x} cy="36" r="18.5" fill="none" stroke="#040303" stroke-width="9"></circle>
+    <circle cx={now.x} cy="36" r="18.5" fill="none" stroke="#6485a6" stroke-width="4.5"></circle>
+  </g>
+</svg>
+<span class="here" data-map-here aria-hidden="true">{now.label}</span>
+
+<style>
+.map {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.here {
+  display: none;
+}
+.ink {
+  filter: var(--boil);
+}
+.hit {
+  fill: transparent;
+  stroke: none;
+}
+a:hover .hit,
+a:focus-visible .hit {
+  fill: color-mix(in oklab, var(--denim) 22%, transparent);
+}
+a:focus-visible .hit {
+  stroke: var(--ink);
+  fill: color-mix(in oklab, var(--denim) 30%, transparent);
+  stroke-width: 3;
+  stroke-dasharray: 4 4;
+}
+a:focus-visible {
+  outline: none;
+}
+.map-label {
+  font-family: var(--font-body);
+  font-weight: 800;
+  /* SVG units: the map renders near 1:1 at 1440 wide, about 13px at 1280. */
+  font-size: var(--step--1);
+  fill: var(--ink);
+}
+.map-label.now {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+.marker {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marker {
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+/* On a phone the map shrinks to a dot line: thicken it so it still reads as a line. */
+@media (max-width: 48rem) {
+  /* Stations sit too close for 24px touch targets here, so on phones the map is a progress line, not a menu;
+     screen readers still get the links, and every stop is in the page below. */
+  .map {
+    max-height: 2.75rem;
+  }
+  a {
+    pointer-events: none;
+  }
+  .map-label {
+    display: none;
+  }
+  .map {
+    flex: 1;
+    min-width: 0;
+  }
+  .here {
+    display: block;
+    flex: none;
+    min-width: 5.5em;
+    font-weight: 800;
+    font-size: var(--step--1);
+    text-align: end;
+    white-space: nowrap;
+  }
+  .track-ink {
+    stroke-width: 26;
+  }
+  .track {
+    stroke-width: 13;
+  }
+  .dash {
+    stroke-width: 9;
+  }
+  .st {
+    r: 12px;
+    stroke-width: 7;
+  }
+}
+</style>

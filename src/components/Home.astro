@@ -1,0 +1,1133 @@
+---
+import { about, certifications, languages, stations, underConstruction } from '../data/career';
+import { type Project, projects } from '../data/projects';
+import { type Locale, links, localePath, ui } from '../i18n';
+import Base from '../layouts/Base.astro';
+import { person, profilePage } from '../schema';
+import Doodle from './Doodle.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = ui[locale];
+const get = (slug: string) => {
+  const x = projects.find((x) => x.slug === slug);
+  if (!x) throw new Error(`projects.ts has no ${slug}`);
+  return x;
+};
+const modo = get('modo');
+const rust = ['bostie', 'pyaudiocast'].map(get);
+const inference = [
+  'indextts25-inference',
+  'indextts2-inference',
+  'omnivoice-tts-inference',
+  'exllamav3-inference',
+].map(get);
+// After MODO (full width): three light ads on one row, then the two package ads paired by height (7|5).
+// Below 75rem Bimova and Sun Bros pair up (same height at half width) and Voice agent takes a full row.
+const ads = [
+  { key: 'bimova', x: get('bimova') },
+  { key: 'sun-bros-bazar', x: get('sun-bros-bazar') },
+  { key: 'voice-agent', x: get('voice-agent') },
+  { key: 'rust' },
+  { key: 'inference' },
+] as const;
+const page = (slug: string) => localePath(locale, `/projects/${slug}`);
+const version = (x: Project) => x.facts.find((f) => f.label.en === 'PyPI')?.value;
+const span = (years: string) => years.replace(/-$/, `-${t.now}`).replace('-', ' – ');
+// Stops before the current employer fold behind one button on phones (only with JS; without it all stay open).
+const split = stations.findIndex((s) => s.org === stations.at(-1)?.org);
+const earlier = stations.slice(0, Math.max(split, 0));
+const earlierYears = `${earlier[0]?.years.slice(0, 4)} – ${earlier.at(-1)?.years.slice(-4)}`;
+
+// The far and near city: one 1328-unit stretch, drawn three times so the strip can slide a full stretch and loop.
+const far =
+  'M0 440V300h70v-40h60v60h50v-90h40l20-40 20 40v120h60v-30h80v50h70V300h50v80h90v-40h60v60h70V250h30v150h80v-50h70v70h60v-80h90v40h70V440Z';
+const near = 'M0 440v-80h120v-36h90v50h110v-70h70v80h140v-30h100v44h120v-60h90v70h130v-40h110v50h128v52Z';
+const lit = [
+  [140, 340],
+  [250, 388],
+  [480, 398],
+  [760, 384],
+  [1020, 398],
+  [1150, 380],
+];
+---
+
+<Base
+  locale={locale}
+  path="/"
+  title={t.homeTitle}
+  description={t.homeDescription}
+  og="/index"
+  jsonLd={[person(locale), profilePage(locale)]}
+>
+  <section class="hero" aria-labelledby="name">
+    <svg class="rail" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 12H100" stroke="#040303" stroke-width="6" vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <div class="window">
+      <div class="view" aria-hidden="true">
+        <svg class="sun" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="92" fill="#f7f7f7" stroke="#040303" stroke-width="7"></circle>
+        </svg>
+        <svg class="city far" viewBox="0 0 3984 440" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+          <g stroke="#040303" stroke-width="5" stroke-linejoin="round" fill="#6485a6">
+            {[0, 1328, 2656].map((dx) => <path d={far} transform={`translate(${dx} 0)`} />)}
+          </g>
+        </svg>
+        <svg class="city near" viewBox="0 0 3984 440" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+          {[0, 1328, 2656].map((dx) => (
+            <g transform={`translate(${dx} 0)`}>
+              <path d={near} fill="#373c46" stroke="#040303" stroke-width="6" stroke-linejoin="round" />
+              {lit.map(([x, y]) => (
+                <rect x={x} y={y} width="12" height="14" fill="#fddbc2" />
+              ))}
+            </g>
+          ))}
+        </svg>
+      </div>
+    </div>
+    <svg class="strap one" viewBox="0 0 46 96" aria-hidden="true">
+      <path d="M23 0v52" stroke="#040303" stroke-width="6"></path>
+      <circle cx="23" cy="70" r="17" fill="none" stroke="#040303" stroke-width="7"></circle>
+    </svg>
+    <svg class="strap two" viewBox="0 0 46 96" aria-hidden="true">
+      <path d="M23 0v52" stroke="#040303" stroke-width="6"></path>
+      <circle cx="23" cy="70" r="17" fill="none" stroke="#040303" stroke-width="7"></circle>
+    </svg>
+    <h1 id="name" class="title lettering"><span>Nicolas</span> <span>Kim</span></h1>
+
+    <div class="wall">
+      <div class="drawn seat" aria-hidden="true"></div>
+      <div class="wall-grid">
+        <div class="board drawn">
+          <p class="role">{about.role[locale]}</p>
+          <p class="statement">{about.statement[locale]}</p>
+          <p class="proof">{about.proof[locale]}</p>
+          <div class="actions contact">
+            <a class="btn primary drawn" href={links.linkedin} rel="me"><Icon name="linkedin" />LinkedIn</a>
+            <a class="btn drawn" href={links.github} rel="me"><Icon name="github" />GitHub</a>
+            <a class="btn drawn" href={localePath(locale, '/cv')}><Icon name="doc" />CV</a>
+          </div>
+        </div>
+        <img
+          class="nico phones"
+          src="/nico/phones-still.webp"
+          data-loop="/nico/phones.webp"
+          width="421"
+          height="600"
+          alt=""
+          fetchpriority="high"
+        >
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="ads" aria-labelledby="projects-title">
+    <div class="wrap">
+      <div class="ads-head">
+        <div>
+          <h2 id="projects-title" class="lettering">{t.projectsTitle}</h2>
+          <p class="lead">{t.projectsLead}</p>
+        </div>
+        <img
+          class="nico laptop"
+          src="/nico/laptop-still.webp"
+          data-loop="/nico/laptop.webp"
+          width="416"
+          height="400"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        >
+      </div>
+
+      <div class="ad-grid">
+        <article class="ad drawn modo on-dark">
+          <Doodle name={modo.doodle} />
+          <h3><a href={page(modo.slug)}>{modo.name}</a></h3>
+          <p class="kind">{modo.kind[locale]}</p>
+          <p class="big">{about.modoResult[locale]}</p>
+          <p class="stack">LangGraph · LangChain · MCP · evals · human-in-the-loop</p>
+          <ul class="ad-links">
+            {modo.links.map((l) => (
+              <li>
+                <a href={l.href}>
+                  {l.label}
+                  <Icon name="external" size={16} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        {ads.map((a) =>
+          a.key === 'rust' ? (
+            <article class="ad drawn rust">
+              <Doodle name="gear" />
+              <h3>{t.rustTitle}</h3>
+              {rust.map((x) => (
+                <div class="sub">
+                  <h4>
+                    <a href={page(x.slug)}>{x.name}</a> <span class="ver">{version(x)}</span>
+                  </h4>
+                  <p>{x.summary[locale]}</p>
+                  <ul class="ad-links">
+                    {x.links.map((l) => (
+                      <li>
+                        <a href={l.href}>
+                          {l.label}
+                          <Icon name="external" size={16} />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </article>
+          ) : a.key === 'inference' ? (
+            <article class="ad drawn inference">
+              <Doodle name="chip" />
+              <h3>{t.inferenceTitle}</h3>
+              <p>{t.inferenceLead}</p>
+              <ul class="pkgs">
+                {inference.map((x) => (
+                  <li>
+                    <a href={page(x.slug)}>{x.name}</a>
+                    <span class="ver">{version(x)}</span>
+                    <span class="pkg-kind">{x.kind[locale]}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ) : (
+            <article class:list={['ad drawn', a.key, { 'on-dark': a.key === 'voice-agent' }]}>
+              <Doodle name={a.x.doodle} />
+              <h3>
+                <a href={page(a.x.slug)}>{a.x.name}</a>
+              </h3>
+              <p class="kind">{a.x.kind[locale]}</p>
+              <p>{a.x.summary[locale]}</p>
+              <dl class="facts">
+                {a.x.facts.map((f) => (
+                  <div>
+                    <dt>{f.label[locale]}</dt>
+                    <dd>{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {a.x.links.length > 0 ? (
+                <ul class="ad-links">
+                  {a.x.links.map((l) => (
+                    <li>
+                      <a href={l.href}>
+                        {l.label}
+                        <Icon name="external" size={16} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                a.key === 'bimova' && <p class="note">{t.privateRepo}</p>
+              )}
+            </article>
+          ),
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="notice-sec" aria-labelledby="notice-title">
+    <!-- A second window further down the ride: the same city, later, dusk turning into the night of the last stop. -->
+    <div class="wrap">
+      <div class="window late">
+        <div class="view" aria-hidden="true">
+          <svg class="city far" viewBox="0 0 3984 440" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+            <g stroke="#040303" stroke-width="5" stroke-linejoin="round">
+              {[0, 1328, 2656].map((dx) => <path d={far} transform={`translate(${dx} 0)`} />)}
+            </g>
+          </svg>
+          <svg
+            class="city near"
+            viewBox="0 0 3984 440"
+            preserveAspectRatio="xMinYMax meet"
+            aria-hidden="true"
+          >
+            {[0, 1328, 2656].map((dx) => (
+              <g transform={`translate(${dx} 0)`}>
+                <path d={near} fill="#373c46" stroke="#040303" stroke-width="6" stroke-linejoin="round" />
+                {lit.map(([x, y]) => (
+                  <rect x={x} y={y} width="12" height="14" fill="#fddbc2" />
+                ))}
+              </g>
+            ))}
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="wrap notice-grid">
+      <img
+        class="nico think"
+        src="/nico/think-still.webp"
+        data-loop="/nico/think.webp"
+        width="289"
+        height="380"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      >
+      <div class="notice drawn">
+        <span class="rivet" aria-hidden="true"></span><span class="rivet" aria-hidden="true"></span
+        ><span class="rivet" aria-hidden="true"></span><span class="rivet" aria-hidden="true"></span>
+        <h2 id="notice-title">{about.noticeTitle[locale]}</h2>
+        {about.notice.map((para) => <p>{para[locale]}</p>)}
+        <p class="interests">{about.interests[locale]}</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="career" class="line" aria-labelledby="career-title">
+    <div class="wrap line-grid">
+      <div class="line-side">
+        <h2 id="career-title" class="lettering">{t.careerTitle}</h2>
+        <img
+          class="nico point"
+          src="/nico/point-still.webp"
+          data-loop="/nico/point.webp"
+          width="306"
+          height="420"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        >
+      </div>
+      <div>
+        <ol class="stations" data-fold-list>
+          {earlier.length > 0 && (
+            <li class="stop fold">
+              <span class="dot" aria-hidden="true" />
+              <p class="when">{earlierYears}</p>
+              <button
+                class="fold-open"
+                type="button"
+                aria-expanded="false"
+                aria-controls={earlier.map((s) => `st-${s.id}`).join(' ')}
+              >
+                <Icon name="arrow" size={18} />
+                <span>
+                  {t.earlier}: {[...new Set(earlier.map((s) => s.org))].join(' · ')}
+                </span>
+              </button>
+            </li>
+          )}
+          {stations.map((s, i) => {
+            const now = i === stations.length - 1;
+            const same = !now && stations[i - 1]?.org === s.org;
+            return (
+              <li
+                id={`st-${s.id}`}
+                data-stop={s.id}
+                class:list={['stop', { now, same, earlier: i < split }]}
+                tabindex={i === 0 ? '-1' : undefined}
+              >
+                <span class="dot" aria-hidden="true" />
+                <div class:list={['stop-body', { 'drawn ticket': now }]}>
+                  <p class="when">{span(s.years)}</p>
+                  <h3>
+                    {same ? <span class="sr-only">{s.org} · </span> : `${s.org} `}
+                    <span class="role">{s.role[locale]}</span>
+                  </h3>
+                  <p>{s.detail[locale]}</p>
+                </div>
+              </li>
+            );
+          })}
+          <li id="st-unir" data-stop="unir" class="stop next">
+            <span class="dot" aria-hidden="true"></span>
+            <p class="when">{t.next}</p>
+            <h3>{underConstruction.org} <span class="role">{underConstruction.role[locale]}</span></h3>
+            <p>{t.inProgress}</p>
+          </li>
+        </ol>
+        <dl class="luggage">
+          <div>
+            <dt>{t.certifications}</dt>
+            <dd lang="en">{certifications.join(' · ')}</dd>
+          </div>
+          <div>
+            <dt>{t.languages}</dt>
+            <dd>{languages[locale]}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+/* The carriage: rail, window with the city sliding past, the name as an opening title, the wall with the board. */
+.hero {
+  position: relative;
+  padding-top: 2.6rem;
+  overflow-x: clip;
+}
+.rail {
+  position: absolute;
+  top: 1.1rem;
+  left: 0;
+  width: 100%;
+  height: 24px;
+  filter: var(--boil);
+}
+.window {
+  position: relative;
+  margin-inline: var(--gutter);
+  height: clamp(13rem, 32vh, 22rem);
+  border-radius: 3.5rem;
+}
+.window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: var(--stroke-fat) solid var(--ink);
+  border-radius: inherit;
+  filter: var(--boil);
+  pointer-events: none;
+}
+.view {
+  position: absolute;
+  inset: 3px;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(var(--skin) 15%, var(--tan) 85%);
+}
+.sun {
+  position: absolute;
+  width: clamp(5rem, 9vw, 8.5rem);
+  right: 3%;
+  bottom: 24%;
+  filter: var(--boil);
+}
+.city {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  aspect-ratio: 3984 / 440;
+  will-change: transform;
+}
+/* Only the near city boils: the far strip slides too slowly for its wobble to read, and boiling both doubled the
+     hero's per-tick filter cost (measured: dropped frames at 1440 wide). */
+.city.near {
+  filter: var(--boil);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .city {
+    animation: pass 30s linear infinite;
+  }
+  .city.near {
+    animation-duration: 12s;
+  }
+}
+@keyframes pass {
+  to {
+    transform: translateX(-33.3333%);
+  }
+}
+.strap {
+  position: absolute;
+  top: 1.45rem;
+  z-index: 3;
+  width: 2.25rem;
+  filter: var(--boil);
+}
+.strap.one {
+  left: 66%;
+}
+.strap.two {
+  left: 86%;
+}
+.title {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--gutter) + clamp(0.75rem, 4.5vw, 4.5rem));
+  top: calc(2.6rem + clamp(1.25rem, 5vh, 3rem));
+  font-size: clamp(2.75rem, 1rem + 7.6vw, 7.5rem);
+  line-height: 0.92;
+  text-transform: uppercase;
+  -webkit-text-stroke-width: 0.12em;
+  transform: rotate(-3.5deg);
+  transform-origin: left top;
+}
+.title span {
+  display: block;
+}
+.title span + span {
+  margin-left: 1.05em;
+  -webkit-text-fill-color: var(--tan);
+}
+
+.wall {
+  position: relative;
+  margin-top: 1.25rem;
+  padding: 1.75rem var(--gutter) 0;
+  background: var(--grain), var(--tan);
+}
+.wall::before {
+  content: "";
+  position: absolute;
+  inset: -3px 0 auto;
+  height: 6px;
+  background: var(--ink);
+  filter: var(--boil);
+}
+.seat {
+  position: absolute;
+  right: -12px;
+  bottom: -12px;
+  width: 42%;
+  height: 9.5rem;
+  border-radius: 3.5rem 0 0 0;
+  --fill: var(--denim);
+}
+.wall-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-3);
+  max-width: 82rem;
+  margin-inline: auto;
+}
+.board {
+  align-self: start;
+  border-radius: 1.6rem;
+  padding: 1.5rem 1.9rem 1.8rem;
+}
+.board::before {
+  transform: rotate(-0.8deg);
+}
+.role {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.statement {
+  margin-top: 0.75rem;
+  font-size: var(--step-0);
+  max-width: 58ch;
+}
+.proof {
+  margin-top: 0.75rem;
+  max-width: 58ch;
+  font-weight: 800;
+}
+.board .actions {
+  margin-top: 1.25rem;
+}
+.phones {
+  position: relative;
+  z-index: 3;
+  justify-self: center;
+  height: min(34rem, 68vh);
+  width: auto;
+  margin-top: calc(-1 * min(19rem, 36vh));
+}
+@media (max-width: 52rem) {
+  .wall-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .window {
+    height: 14rem;
+  }
+  /* Nico stands in the window's right corner so the whole ad, LinkedIn included, fits the first screen. */
+  .wall {
+    padding-top: 1.25rem;
+  }
+  .board {
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+  .board .actions {
+    margin-top: 1rem;
+  }
+  .phones {
+    position: absolute;
+    right: 0.5rem;
+    top: -14rem;
+    height: 13.5rem;
+    margin: 0;
+  }
+  /* 16px: the floor for reading on a phone, a step between the scale's label and body sizes. */
+  .statement,
+  .proof {
+    font-size: 1rem;
+  }
+  .seat {
+    display: none;
+  }
+  .board::before {
+    transform: none;
+  }
+  .strap {
+    display: none;
+  }
+}
+@media (max-width: 30rem) {
+  /* The sun sets between KIM and Nico instead of haloing his head. */
+  .sun {
+    right: 36%;
+    bottom: 18%;
+  }
+  /* Nico scales with the phone and leans on the window frame, so his headphones clear the S of NICOLAS. */
+  .phones {
+    --h: min(13.5rem, 46vw);
+    right: -0.25rem;
+    top: calc(-0.5rem - var(--h));
+    height: var(--h);
+  }
+}
+
+/* The carriage ads: what he builds, framed like the posters above the seats. */
+.ads {
+  position: relative;
+  padding: 1.5rem 0 var(--space-4);
+  background: var(--grain), var(--tan);
+}
+/* The wall ends on an ink seam, like every other edge of the carriage. */
+.ads::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 6px;
+  background: var(--ink);
+  filter: var(--boil);
+}
+.ads-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+}
+.ads h2 {
+  font-size: var(--step-3);
+}
+.lead {
+  margin-top: var(--space-2);
+  max-width: 62ch;
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+.laptop {
+  position: relative;
+  z-index: 2;
+  width: clamp(11rem, 22vw, 19rem);
+  margin: 0 4% -3.4rem 0;
+}
+.ad-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1.5rem, 2.6vw, 2.5rem);
+  margin-top: var(--space-2);
+}
+.ad {
+  --tilt: 0.4deg;
+  grid-column: span 6;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  border-radius: 1.4rem;
+  padding: clamp(1.4rem, 2.6vw, 2.25rem);
+}
+.ad::before {
+  transform: rotate(var(--tilt));
+}
+/* The doodle is rendered by Doodle.astro, outside this component's scope. */
+.ad :global(.doodle) {
+  position: absolute;
+  top: -1.4rem;
+  right: 1.25rem;
+  width: 4.25rem;
+  height: 4.25rem;
+  rotate: 7deg;
+}
+.ad h3 {
+  font-size: var(--step-2);
+  padding-right: 4.5rem;
+}
+.ad h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-1);
+}
+.kind {
+  font-weight: 800;
+  font-size: var(--step--1);
+  margin-top: -0.4rem;
+}
+.big {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.3;
+}
+.stack,
+.note {
+  font-size: var(--step--1);
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: var(--step--1);
+}
+.facts div {
+  display: flex;
+  gap: 0.4rem;
+}
+.facts dd {
+  font-weight: 800;
+}
+/* Ads without links end on their facts or note, so the last line of every ad in a row shares a baseline. */
+.ad > .facts:last-child,
+.ad > .note {
+  margin-top: auto;
+}
+.ad-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.4rem;
+  margin-top: auto;
+  padding: 0.4rem 0 0;
+  list-style: none;
+  font-weight: 800;
+}
+.ad-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding-block: 0.35rem;
+}
+.ver {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+.sub + .sub {
+  padding-top: 0.9rem;
+  border-top: 3px dashed var(--ink);
+}
+.sub p {
+  margin-top: 0.35rem;
+}
+/* The last package sits on the ad's bottom line like every other ad; spare height goes between packages. */
+.sub:last-child {
+  margin-top: auto;
+}
+.pkgs {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.pkgs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+}
+.pkgs a {
+  font-weight: 800;
+}
+.ad h3 a,
+.ad h4 a {
+  text-decoration-thickness: 0.08em;
+}
+.pkg-kind {
+  flex-basis: 100%;
+  font-size: var(--step--1);
+}
+/* The current role spans the wall: its result reads first, as the line beside the name. */
+.ad.modo {
+  --fill: var(--navy);
+  --tilt: -0.3deg;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas:
+    "name big"
+    "kind big"
+    "stack big"
+    "links big";
+  column-gap: clamp(2rem, 5vw, 5rem);
+  color: var(--tee);
+}
+.modo h3 {
+  grid-area: name;
+}
+.modo .kind {
+  grid-area: kind;
+}
+.modo .big {
+  grid-area: big;
+  align-self: center;
+  max-width: 36ch;
+  text-wrap: balance;
+}
+.modo .stack {
+  grid-area: stack;
+}
+.modo .ad-links {
+  grid-area: links;
+}
+.ad.modo a {
+  text-decoration-color: var(--skin);
+}
+.bimova {
+  grid-column: span 4;
+  --tilt: 0.7deg;
+}
+.sun-bros-bazar {
+  --fill: var(--skin);
+  grid-column: span 4;
+  --tilt: 0.5deg;
+}
+.rust {
+  --fill: var(--denim);
+  grid-column: span 7;
+  --tilt: -0.4deg;
+}
+.ad.rust a {
+  text-decoration-color: var(--ink);
+}
+.inference {
+  grid-column: span 5;
+  --tilt: 0.3deg;
+}
+.voice-agent {
+  --fill: var(--navy);
+  grid-column: span 4;
+  --tilt: -0.7deg;
+  color: var(--tee);
+}
+/* A full-row ad keeps its paragraphs to a reading measure. */
+.ad > p {
+  max-width: 65ch;
+}
+@media (max-width: 75rem) {
+  .bimova,
+  .sun-bros-bazar,
+  .rust,
+  .inference {
+    grid-column: span 6;
+  }
+  .voice-agent {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 60rem) {
+  .ad-grid > .ad {
+    grid-column: 1 / -1;
+  }
+  .ad.modo {
+    display: flex;
+  }
+}
+@media (max-width: 40rem) {
+  .ads-head {
+    grid-template-columns: 1fr;
+  }
+  .laptop {
+    justify-self: center;
+    margin: -1rem 0 -1.5rem;
+  }
+}
+
+/* The carriage notice: how he works. */
+.notice-sec {
+  padding-top: var(--space-4);
+}
+.late {
+  height: clamp(6.5rem, 11vw, 10rem);
+  margin: 0 0 var(--space-5);
+  border-radius: 2.75rem;
+}
+.late .view {
+  background: linear-gradient(var(--navy) 0%, var(--denim) 45%, var(--skin) 100%);
+}
+/* Taller than the window, so one stretch of city always covers it while it slides. */
+.late .city {
+  height: 175%;
+}
+/* Night haze: the far city goes pale, the near one dark with its windows lit. */
+.late .far g {
+  fill: var(--tan-2);
+}
+.late .city.near {
+  filter: none;
+}
+.notice-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 47rem);
+  justify-content: center;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 4rem);
+}
+.think {
+  width: clamp(9rem, 19vw, 18rem);
+}
+.notice {
+  border-radius: 1.25rem;
+  padding: clamp(1.75rem, 4.5vw, 3.25rem);
+}
+.notice h2 {
+  font-size: var(--step-2);
+}
+.notice p {
+  margin-top: 1rem;
+  max-width: 65ch;
+}
+.notice .interests {
+  font-weight: 800;
+}
+.rivet {
+  position: absolute;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--tan);
+  border: 3px solid var(--ink);
+}
+.rivet:nth-child(1) {
+  top: 0.85rem;
+  left: 0.85rem;
+}
+.rivet:nth-child(2) {
+  top: 0.85rem;
+  right: 0.85rem;
+}
+.rivet:nth-child(3) {
+  bottom: 0.85rem;
+  left: 0.85rem;
+}
+.rivet:nth-child(4) {
+  bottom: 0.85rem;
+  right: 0.85rem;
+}
+@media (max-width: 44rem) {
+  .notice-grid {
+    grid-template-columns: 1fr;
+  }
+  .think {
+    justify-self: center;
+    margin-bottom: -2.5rem;
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* The line: station by station, Nico pointing along it while the map's marker follows. */
+.line {
+  padding-top: var(--space-6);
+}
+.line-grid {
+  display: grid;
+  grid-template-columns: minmax(13rem, 21rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 5rem);
+}
+.line-side {
+  position: sticky;
+  top: calc(var(--header) + 2rem);
+  align-self: start;
+}
+.line h2 {
+  font-size: var(--step-3);
+}
+.point {
+  width: clamp(10rem, 17vw, 15rem);
+  margin-top: var(--space-3);
+}
+.stations {
+  list-style: none;
+  padding: 0;
+}
+.stop {
+  position: relative;
+  padding: 0 0 var(--space-4) 4.25rem;
+}
+.stop::after {
+  content: "";
+  position: absolute;
+  left: calc(1.25rem - 7px);
+  top: 1.5rem;
+  bottom: -0.5rem;
+  width: 14px;
+  background: var(--denim);
+  border-inline: 4px solid var(--ink);
+  filter: var(--boil);
+}
+.stop.now::after {
+  background: none;
+  border-inline: 0;
+  border-left: 5px dashed var(--ink);
+  left: calc(1.25rem - 2.5px);
+  width: 0;
+}
+.stop.next::after {
+  content: none;
+}
+.dot {
+  position: absolute;
+  z-index: 1;
+  left: 0.25rem;
+  top: 0.15rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--tee);
+  border: 5px solid var(--ink);
+  filter: var(--boil);
+}
+.now .dot {
+  left: -0.15rem;
+  top: -0.2rem;
+  width: 2.8rem;
+  height: 2.8rem;
+  background: var(--tan);
+  display: grid;
+  place-items: center;
+}
+.now .dot::after {
+  content: "";
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.next .dot {
+  background: var(--paper);
+  border-style: dashed;
+}
+.when {
+  font-weight: 800;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+.now .when {
+  display: inline-block;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: var(--tan);
+}
+.stop h3 {
+  margin-top: 0.2rem;
+  font-size: var(--step-2);
+}
+.stop .role {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: var(--step-1);
+}
+.stop p:last-child {
+  margin-top: 0.5rem;
+  max-width: 62ch;
+}
+/* Same employer as the stop before: the role alone, close under it. */
+.stop:has(+ .same) {
+  padding-bottom: var(--space-3);
+}
+.same .role {
+  margin-top: 0;
+}
+/* Now: the stop the whole line rides to, on its own drawn ticket. */
+.ticket {
+  width: fit-content;
+  margin: -0.9rem 0 0 -1.25rem;
+  padding: 0.9rem 1.25rem 1.15rem;
+  border-radius: 1.4rem;
+}
+.ticket::before {
+  transform: rotate(-0.4deg);
+}
+.fold {
+  display: none;
+}
+.fold-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 800 var(--step-1) / 1.3 var(--font-body);
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--denim);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.fold-open :global(.icon) {
+  flex: none;
+  rotate: 90deg;
+}
+.luggage {
+  display: grid;
+  gap: 0.75rem;
+  margin-left: 4.25rem;
+  font-size: var(--step--1);
+}
+.luggage dt {
+  font-weight: 800;
+}
+@media (max-width: 52rem) {
+  .folded .fold {
+    display: block;
+  }
+  .folded .earlier {
+    display: none;
+  }
+  .line-grid {
+    grid-template-columns: 1fr;
+  }
+  .line-side {
+    position: static;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .line-side h2 {
+    flex: 1 1 0;
+  }
+  .point {
+    width: 8.5rem;
+    min-width: 0;
+    margin: 0;
+  }
+}
+</style>
+
+<script>
+// On phones the stops before the current employer fold behind one button; the CSS folds only below 52rem.
+const list = document.querySelector<HTMLOListElement>('[data-fold-list]');
+const open = list?.querySelector<HTMLButtonElement>('.fold-open');
+if (list && open) {
+  list.classList.add('folded');
+  open.addEventListener('click', () => {
+    list.classList.remove('folded');
+    list.querySelector<HTMLElement>('.earlier')?.focus();
+  });
+}
+</script>

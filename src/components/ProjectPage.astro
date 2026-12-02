@@ -1,0 +1,275 @@
+---
+// One project, as a full carriage poster: the ad from the home grown into a page, then how it works, then the next
+// stop on the line of projects.
+import { type Project, projects } from '../data/projects';
+import { type Locale, localePath, ui } from '../i18n';
+import Base from '../layouts/Base.astro';
+import { breadcrumbs, person, projectEntity } from '../schema';
+import Doodle from './Doodle.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+  project: Project;
+}
+const { locale, project: p } = Astro.props;
+const t = ui[locale];
+const page = (slug: string) => localePath(locale, `/projects/${slug}`);
+const next = projects[(projects.indexOf(p) + 1) % projects.length] ?? p;
+
+const fill = p.tone ?? 'tee';
+---
+
+<Base
+  locale={locale}
+  path={`/projects/${p.slug}`}
+  title={`${p.name} · Nicolas Kim`}
+  description={p.summary[locale]}
+  og={`/projects/${p.slug}`}
+  jsonLd={[person(locale), projectEntity(p, locale), breadcrumbs(p, locale)]}
+>
+  <article class="project">
+    <div class="wall">
+      <div class="wrap top">
+        <a class="back" href={`${localePath(locale, '/')}#projects`}><Icon name="arrow" />{t.back}</a>
+        <div class="stage">
+          <header class:list={['poster drawn', fill, { 'on-dark': fill === 'navy' }]}>
+            <Doodle name={p.doodle} />
+            <h1 class="lettering">{p.name}</h1>
+            <p class="kind">{p.kind[locale]}</p>
+            <p class="summary">{p.summary[locale]}</p>
+            <dl class="facts">
+              {p.facts.map((f) => (
+                <div>
+                  <dt>{f.label[locale]}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+            {p.links.length > 0 ? (
+              <div class="actions">
+                {p.links.map((l, i) => (
+                  <a class:list={['btn drawn', { primary: i === 0 }]} href={l.href}>
+                    {l.label}
+                    <Icon name="external" />
+                  </a>
+                ))}
+              </div>
+            ) : (
+              p.slug === 'bimova' && <p class="note">{t.privateRepo}</p>
+            )}
+          </header>
+          <img
+            class="nico laptop"
+            src="/nico/laptop-still.webp"
+            data-loop="/nico/laptop.webp"
+            width="416"
+            height="400"
+            alt=""
+            decoding="async"
+          >
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap body">
+      {p.sections.map((s) => (
+        <section>
+          <h2>{s.heading[locale]}</h2>
+          <p>{s.text[locale]}</p>
+        </section>
+      ))}
+      <section>
+        <h2>{t.stack}</h2>
+        <ul class="stack">
+          {p.stack.map((x) => <li class="drawn">{x}</li>)}
+        </ul>
+      </section>
+    </div>
+
+    <nav class="wrap next" aria-label={t.nextStop}>
+      <a class="next-card drawn" href={page(next.slug)}>
+        <span class="next-label">{t.nextStop}</span>
+        <strong>{next.name}</strong>
+        <span>{next.kind[locale]}</span>
+        <Icon name="arrow" size={28} />
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+.wall {
+  position: relative;
+  padding: 1.5rem 0 var(--space-5);
+  background: var(--grain), var(--tan);
+}
+.wall::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 6px;
+  background: var(--ink);
+  filter: var(--boil);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block: 0.6rem;
+  font-weight: 800;
+}
+.back :global(.icon) {
+  transform: scaleX(-1);
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 52rem) auto;
+  align-items: end;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.poster {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(1.75rem, 4vw, 3rem);
+  border-radius: 1.6rem;
+}
+.poster::before {
+  transform: rotate(-0.5deg);
+}
+.poster.navy {
+  --fill: var(--navy);
+  color: var(--tee);
+}
+.poster.skin {
+  --fill: var(--skin);
+}
+.poster.denim {
+  --fill: var(--denim);
+}
+.poster :global(.doodle) {
+  position: absolute;
+  top: -1.75rem;
+  right: 1.5rem;
+  width: 5.5rem;
+  height: 5.5rem;
+  rotate: 7deg;
+}
+.poster h1 {
+  font-size: var(--step-3);
+  padding-right: 5rem;
+  overflow-wrap: anywhere;
+}
+.on-dark .lettering {
+  color: var(--tee);
+}
+.kind {
+  font-weight: 800;
+}
+.summary {
+  font-size: var(--step-1);
+  line-height: 1.5;
+  max-width: 52ch;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+}
+.facts div {
+  display: flex;
+  gap: 0.4rem;
+}
+.facts dd {
+  font-weight: 800;
+}
+.note {
+  font-size: var(--step--1);
+}
+.laptop {
+  width: clamp(11rem, 20vw, 17rem);
+  margin-bottom: -4.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+}
+.body section {
+  max-width: 48rem;
+}
+.body h2 {
+  font-size: var(--step-2);
+}
+.body p {
+  margin-top: 0.75rem;
+  max-width: 65ch;
+}
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.stack li {
+  --stroke: 3px;
+  padding: 0.3rem 0.9rem 0.4rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: var(--step--1);
+}
+
+.next {
+  padding-top: var(--space-5);
+}
+.next-card {
+  --fill: var(--skin);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1.5rem;
+  align-items: center;
+  max-width: 40rem;
+  padding: 1.5rem 1.75rem;
+  border-radius: 1.4rem;
+  text-decoration: none;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.next-card:hover {
+  transform: translateX(6px);
+}
+.next-card > :not(:global(.icon)) {
+  grid-column: 1;
+}
+.next-card :global(.icon) {
+  grid-column: 2;
+  grid-row: 1 / 4;
+}
+.next-label {
+  font-weight: 800;
+  font-size: var(--step--1);
+}
+.next-card strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-2);
+  line-height: 1.15;
+}
+@media (max-width: 52rem) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .laptop {
+    justify-self: center;
+    order: -1;
+    width: 11rem;
+    margin: 0 0 -1.25rem;
+  }
+}
+</style>
