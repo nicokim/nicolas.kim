@@ -38,6 +38,8 @@ const span = (years: string) => years.replace(/-$/, `-${t.now}`).replace('-', ' 
 const split = stations.findIndex((s) => s.org === stations.at(-1)?.org);
 const earlier = stations.slice(0, Math.max(split, 0));
 const earlierYears = `${earlier[0]?.years.slice(0, 4)} – ${earlier.at(-1)?.years.slice(-4)}`;
+const line = stations.map((s, i) => ({ ...s, now: i === stations.length - 1, earlier: i < split })).reverse();
+const firstEarlier = line.findIndex((s) => s.earlier);
 
 const far =
   'M0 440V300h70v-40h60v60h50v-90h40l20-40 20 40v120h60v-30h80v50h70V300h50v80h90v-40h60v60h70V250h30v150h80v-50h70v70h60v-80h90v40h70V440Z';
@@ -210,51 +212,53 @@ const lit = [
       </div>
       <div>
         <ol class="stations" data-fold-list>
-          {earlier.length > 0 && (
-            <li class="stop fold">
-              <span class="dot" aria-hidden="true" />
-              <p class="when">{earlierYears}</p>
-              <button
-                class="fold-open"
-                type="button"
-                aria-expanded="false"
-                aria-controls={earlier.map((s) => `st-${s.id}`).join(' ')}
-              >
-                <Icon name="arrow" size={18} />
-                <span>
-                  {t.earlier}: {[...new Set(earlier.map((s) => s.org))].join(' · ')}
-                </span>
-              </button>
-            </li>
-          )}
-          {stations.map((s, i) => {
-            const now = i === stations.length - 1;
-            const same = !now && stations[i - 1]?.org === s.org;
-            return (
-              <li
-                id={`st-${s.id}`}
-                data-stop={s.id}
-                class:list={['stop', { now, same, earlier: i < split }]}
-                tabindex={i === 0 ? '-1' : undefined}
-              >
-                <span class="dot" aria-hidden="true" />
-                <div class:list={['stop-body', { 'drawn ticket': now }]}>
-                  <p class="when">{span(s.years)}</p>
-                  <h3>
-                    {same ? <span class="sr-only">{s.org} · </span> : `${s.org} `}
-                    <span class="role">{s.role[locale]}</span>
-                  </h3>
-                  <p>{s.detail[locale]}</p>
-                </div>
-              </li>
-            );
-          })}
           <li id="st-unir" data-stop="unir" class="stop next">
             <span class="dot" aria-hidden="true"></span>
             <p class="when">{t.next}</p>
             <h3>{underConstruction.org} <span class="role">{underConstruction.role[locale]}</span></h3>
             <p>{t.inProgress}</p>
           </li>
+          {line.map((s, i) => {
+            const above = line[i - 1];
+            const same = !!above && !above.now && above.org === s.org;
+            return (
+              <Fragment>
+                {i === firstEarlier && (
+                  <li class="stop fold">
+                    <span class="dot" aria-hidden="true" />
+                    <p class="when">{earlierYears}</p>
+                    <button
+                      class="fold-open"
+                      type="button"
+                      aria-expanded="false"
+                      aria-controls={earlier.map((e) => `st-${e.id}`).join(' ')}
+                    >
+                      <Icon name="arrow" size={18} />
+                      <span>
+                        {t.earlier}: {[...new Set(earlier.map((e) => e.org))].reverse().join(' · ')}
+                      </span>
+                    </button>
+                  </li>
+                )}
+                <li
+                  id={`st-${s.id}`}
+                  data-stop={s.id}
+                  class:list={['stop', { now: s.now, same, earlier: s.earlier }]}
+                  tabindex={i === firstEarlier ? '-1' : undefined}
+                >
+                  <span class="dot" aria-hidden="true" />
+                  <div class:list={['stop-body', { 'drawn ticket': s.now }]}>
+                    <p class="when">{span(s.years)}</p>
+                    <h3>
+                      {same ? <span class="sr-only">{s.org} · </span> : `${s.org} `}
+                      <span class="role">{s.role[locale]}</span>
+                    </h3>
+                    <p>{s.detail[locale]}</p>
+                  </div>
+                </li>
+              </Fragment>
+            );
+          })}
         </ol>
         <dl class="luggage">
           <div>
@@ -421,6 +425,7 @@ const lit = [
   margin-inline: auto;
 }
 .board {
+  z-index: 1;
   align-self: start;
   border-radius: 1.6rem;
   padding: 1.5rem 1.9rem 1.8rem;
@@ -883,7 +888,6 @@ const lit = [
   position: sticky;
   top: calc(var(--header) + 2rem);
   align-self: start;
-  margin-bottom: var(--park, 0px);
 }
 .line h2 {
   font-size: var(--step-3);
@@ -912,14 +916,15 @@ const lit = [
   border-inline: 4px solid var(--ink);
   filter: var(--boil);
 }
-.stop.now::after {
+.stop.next::after {
   background: none;
   border-inline: 0;
   border-left: 5px dashed var(--ink);
   left: calc(1.25rem - 2.5px);
   width: 0;
 }
-.stop.next::after {
+.stop:last-child::after,
+.fold::after {
   content: none;
 }
 .dot {

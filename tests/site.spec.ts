@@ -135,19 +135,31 @@ test('the header button pauses every motion, and the pause follows you to the ne
   await expect(page.locator('html')).not.toHaveAttribute('data-still');
 });
 
-test('past the line the marker stays on its last stop, above it the marker is back at now', async ({
-  page,
-}) => {
+test('the home keeps its height once loaded', async ({ page }) => {
   await page.goto('/');
+  await page.mouse.wheel(0, 4000);
+  await page.waitForTimeout(500);
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const settled = await height();
+  await page.waitForTimeout(1000);
+  expect(await height()).toBe(settled);
+});
+
+test('the marker stays on now while the stop being read lights its station', async ({ page }) => {
+  await page.goto('/');
+  const marker = page.locator('[data-marker]');
+  const parked = await marker.boundingBox();
   const here = page.locator('[data-map-here]');
   const now = (await here.textContent()) ?? '';
-  await page.keyboard.press('End');
-  await expect(here).toHaveText('UNIR');
-  await page.locator('.site-nav a[href="/#projects"]').click();
-  await expect(here).toHaveText(now);
   const ibm = page.locator('[data-station="ibm"]');
   await ibm.click();
+  await expect(ibm).toHaveAttribute('aria-current', 'location');
   await expect(here).toHaveText((await ibm.getAttribute('data-here')) ?? '');
+  expect(await marker.boundingBox()).toEqual(parked);
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await expect(page.locator('[data-station][aria-current]')).toHaveCount(0);
+  await expect(here).toHaveText(now);
+  expect(await marker.boundingBox()).toEqual(parked);
 });
 
 test('the line map is one Tab stop: Tab lands on now, the arrow keys ride the line', async ({ page }) => {
@@ -187,6 +199,8 @@ test('without JavaScript the whole story is there', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   await page.goto('/');
   await expect(page.locator('[data-stop]')).toHaveCount(8);
+  await expect(page.locator('[data-stop]').first()).toHaveAttribute('data-stop', 'unir');
+  await expect(page.locator('[data-stop]').last()).toHaveAttribute('data-stop', 'utn');
   await expect(page.locator('.fold')).toBeHidden();
   await expect(page.locator('#st-utn')).toBeVisible();
   await expect(page.locator('.ad')).toHaveCount(6);

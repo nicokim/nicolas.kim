@@ -14,6 +14,8 @@ const year = (d: string) => {
   return Number(y) + (Number(m) - 1) / 12;
 };
 const W = 800;
+const H = 80;
+const Y = 37;
 const PAD = 16;
 const FROM = 2015;
 const TO = 2027.4;
@@ -46,27 +48,27 @@ const next = {
 };
 ---
 
-<svg class="map" viewBox={`0 0 ${W} 72`} data-map>
+<svg class="map" viewBox={`0 0 ${W} ${H}`} data-map>
   <title>{t.line}</title>
   <g class="ink" aria-hidden="true">
-    <rect width={W} height="72" fill="none"></rect>
+    <rect width={W} height={H} fill="none"></rect>
     <path
       class="track-ink"
-      d={`M${first.x} 36H${now.x}`}
+      d={`M${first.x} ${Y}H${now.x}`}
       stroke="#040303"
       stroke-width="15"
       stroke-linecap="round"
     ></path>
     <path
       class="track"
-      d={`M${first.x} 36H${now.x}`}
+      d={`M${first.x} ${Y}H${now.x}`}
       stroke="#6485a6"
       stroke-width="7"
       stroke-linecap="round"
     ></path>
     <path
       class="dash"
-      d={`M${now.x + 14} 36H${next.x - 10}`}
+      d={`M${now.x + 14} ${Y}H${next.x - 10}`}
       stroke="#040303"
       stroke-width="5"
       stroke-dasharray="3 9"
@@ -74,22 +76,23 @@ const next = {
     ></path>
   </g>
   {stops.map((s) => (
-    <a href={`${home}#st-${s.id}`} data-station={s.id} data-x={s.x} data-here={s.here}>
+    <a href={`${home}#st-${s.id}`} data-station={s.id} data-here={s.here}>
       <title>{s.aria}</title>
-      <circle class="hit" cx={s.x} cy="36" r="17" />
+      <circle class="hit" cx={s.x} cy={Y} r="17" />
       <g class="ink">
+        <circle cx={s.x} cy={Y} r="18" fill="none"></circle>
         {s.now ? (
           <>
-            <circle cx={s.x} cy="36" r="12" fill="#e0ccaf" stroke="#040303" stroke-width="4.5" />
-            <circle cx={s.x} cy="36" r="4.5" fill="#040303" />
+            <circle cx={s.x} cy={Y} r="12" fill="#e0ccaf" stroke="#040303" stroke-width="4.5" />
+            <circle cx={s.x} cy={Y} r="4.5" fill="#040303" />
           </>
         ) : (
-          <circle class="st" cx={s.x} cy="36" r="7.5" fill="#f7f7f7" stroke="#040303" stroke-width="4" />
+          <circle class="st" cx={s.x} cy={Y} r="7.5" fill="#f7f7f7" stroke="#040303" stroke-width="4" />
         )}
       </g>
       <text
         x={s.x}
-        y={above.has(s.id) ? 11 : 69}
+        y={above.has(s.id) ? 11 : 76}
         text-anchor="middle"
         class:list={['map-label', { now: s.now }]}
       >
@@ -97,14 +100,15 @@ const next = {
       </text>
     </a>
   ))}
-  <a href={`${home}#st-unir`} data-station="unir" data-x={next.x} data-here={underConstruction.org}>
+  <a href={`${home}#st-unir`} data-station="unir" data-here={underConstruction.org}>
     <title>{next.aria}</title>
-    <circle class="hit" cx={next.x} cy="36" r="17" />
+    <circle class="hit" cx={next.x} cy={Y} r="17" />
     <g class="ink">
+      <circle cx={next.x} cy={Y} r="18" fill="none"></circle>
       <circle
         class="st"
         cx={next.x}
-        cy="36"
+        cy={Y}
         r="8"
         fill="#f3ebdc"
         stroke="#040303"
@@ -116,9 +120,10 @@ const next = {
       {underConstruction.org}
     </text>
   </a>
-  <g class="marker ink" data-marker data-home={now.x} aria-hidden="true">
-    <circle cx={now.x} cy="36" r="18.5" fill="none" stroke="#040303" stroke-width="9"></circle>
-    <circle cx={now.x} cy="36" r="18.5" fill="none" stroke="#6485a6" stroke-width="4.5"></circle>
+  <g class="marker ink" data-marker aria-hidden="true">
+    <circle cx={now.x} cy={Y} r="25" fill="none"></circle>
+    <circle cx={now.x} cy={Y} r="18.5" fill="none" stroke="#040303" stroke-width="9"></circle>
+    <circle cx={now.x} cy={Y} r="18.5" fill="none" stroke="#6485a6" stroke-width="4.5"></circle>
   </g>
 </svg>
 <span class="here" data-map-here aria-hidden="true">{now.here}</span>
@@ -131,7 +136,7 @@ const next = {
 }
 @media (min-width: 48.001rem) and (max-width: 75rem) {
   .map {
-    height: 4.5rem;
+    height: 5rem;
   }
 }
 .here {
@@ -147,6 +152,9 @@ const next = {
 a:hover .hit,
 a:focus-visible .hit {
   fill: color-mix(in oklab, var(--denim) 22%, transparent);
+}
+a[aria-current] .hit {
+  fill: color-mix(in oklab, var(--denim) 45%, transparent);
 }
 a:focus-visible .hit {
   stroke: var(--ink);
@@ -172,11 +180,6 @@ a:focus-visible {
 }
 .marker {
   pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .marker {
-    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-  }
 }
 @media (max-width: 48rem) {
   .map {

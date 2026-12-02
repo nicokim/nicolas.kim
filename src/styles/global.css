@@ -38,7 +38,7 @@
 
 @media (max-width: 75rem) {
   :root {
-    --header: 9.125rem;
+    --header: 9.625rem;
   }
 }
 @media (max-width: 48rem) {
@@ -136,6 +136,17 @@ p,
 li,
 dd {
   text-wrap: pretty;
+}
+
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
 }
 
 .lettering {

@@ -59,16 +59,6 @@ export function initRide() {
     }
   }
 
-  const side = document.querySelector<HTMLElement>('.line-side');
-  const ticket = document.querySelector<HTMLElement>('.stop.now .ticket');
-  const grid = side?.parentElement;
-  if (side && ticket && grid) {
-    new ResizeObserver(() => {
-      const park = grid.getBoundingClientRect().bottom - ticket.getBoundingClientRect().bottom;
-      grid.style.setProperty('--park', `${Math.round(park)}px`);
-    }).observe(grid);
-  }
-
   const map = document.querySelector('[data-map]');
   const stations = [...document.querySelectorAll<SVGAElement>('[data-station]')];
   const nowStation = stations.find((a) => a.querySelector('.now')) ?? stations[0];
@@ -95,25 +85,19 @@ export function initRide() {
     a.focus();
   });
 
-  const marker = document.querySelector<SVGGElement>('[data-marker]');
   const stops = document.querySelectorAll<HTMLElement>('[data-stop]');
-  if (!marker || !stops.length) return;
-  const home = Number(marker.dataset.home);
+  if (!stops.length) return;
   const here = document.querySelector<HTMLElement>('[data-map-here]');
   const parked = here?.textContent ?? '';
   const links = new Map(stations.map((a) => [a.dataset.station ?? '', a]));
 
-  const last = stops.item(stops.length - 1);
   const visible = new Set<string>();
-  let past = false;
   const ride = () => {
-    const id =
-      [...stops]
-        .map((s) => s.dataset.stop ?? '')
-        .filter((s) => visible.has(s))
-        .pop() ?? (past ? last.dataset.stop : undefined);
+    const id = [...stops]
+      .map((s) => s.dataset.stop ?? '')
+      .filter((s) => visible.has(s))
+      .pop();
     const a = id ? links.get(id) : undefined;
-    marker.style.transform = `translateX(${(a ? Number(a.dataset.x) : home) - home}px)`;
     if (here) here.textContent = a?.dataset.here ?? parked;
     for (const [key, link] of links) {
       if (key === id) link.setAttribute('aria-current', 'location');
@@ -136,11 +120,4 @@ export function initRide() {
     { rootMargin: '-40% 0px -45% 0px' },
   );
   for (const s of stops) io.observe(s);
-  new IntersectionObserver(
-    (entries) => {
-      past = entries.at(-1)?.isIntersecting ?? past;
-      ride();
-    },
-    { rootMargin: '100000px 0px -50% 0px' },
-  ).observe(last);
 }

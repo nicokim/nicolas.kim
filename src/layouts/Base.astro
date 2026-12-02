@@ -78,16 +78,12 @@ const boils = [
 
     <a class="skip btn drawn" href="#main">{t.skip}</a>
     <header class="site-header">
-      <a class="name" href={home}>Nicolas Kim</a>
+      <a class="name lettering" href={home}>Nicolas <span>Kim</span></a>
       <nav class="map-slot" aria-label={t.line}><LineMap locale={locale} home={home} /></nav>
       <nav class="site-nav" aria-label={locale === 'en' ? 'Main' : 'Principal'}>
         <ul>
           <li><a href={`${home}#projects`}>{t.projects}</a></li>
-          {path !== '/' && (
-            <li>
-              <a href={`${home}#contact`}>{t.contact}</a>
-            </li>
-          )}
+          <li><a href="#contact">{t.contact}</a></li>
           <li>
             <a
               href={localePath(other, path)}
@@ -169,6 +165,7 @@ initRide();
   position: sticky;
   top: 0;
   z-index: 10;
+  view-transition-name: site-header;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
@@ -192,12 +189,20 @@ initRide();
   filter: var(--boil);
 }
 .name {
+  justify-self: start;
   padding-block: 0.6rem;
   font-family: var(--font-display);
-  font-size: var(--step-1);
+  font-size: clamp(1.375rem, 1.15rem + 0.6vw, 1.625rem);
   line-height: 1;
+  letter-spacing: 0.05em;
+  -webkit-text-stroke-width: 0.16em;
+  text-shadow: 0.08em 0.09em 0 var(--denim);
   text-decoration: none;
+  text-transform: uppercase;
   white-space: nowrap;
+}
+.name span {
+  -webkit-text-fill-color: var(--skin);
 }
 .map-slot {
   max-width: 52rem;
@@ -304,19 +309,29 @@ initRide();
     gap: 0.6rem;
   }
 }
+@media (max-width: 27.5rem) {
+  .name {
+    white-space: normal;
+    width: min-content;
+  }
+}
 @media (max-width: 23rem) {
   .site-header {
     column-gap: 0.5rem;
-  }
-  .name {
-    white-space: normal;
-    max-width: 4.5em;
   }
   .site-nav ul {
     gap: 0.5rem;
   }
   .site-nav a {
     font-size: 0.875rem;
+  }
+}
+@media (max-width: 22rem) {
+  .name {
+    font-size: 0.75rem;
+  }
+  .site-nav a {
+    font-size: 0.8125rem;
   }
 }
 
