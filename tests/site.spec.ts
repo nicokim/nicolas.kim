@@ -1,0 +1,135 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+
+const pages = [
+  { path: '/', lang: 'en' },
+  { path: '/es', lang: 'es-AR' },
+  { path: '/cv', lang: 'en' },
+  { path: '/es/cv', lang: 'es-AR' },
+  { path: '/projects/bimova', lang: 'en' },
+  { path: '/es/projects/modo', lang: 'es-AR' },
+  { path: '/projects/omnivoice-tts-inference', lang: 'en' },
+  { path: '/es/projects/sun-bros-bazar', lang: 'es-AR' },
+];
+
+const consoleErrors = (page: Page) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(String(e)));
+  return errors;
+};
+const overflowX = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+
+for (const { path, lang } of pages) {
+  test(`${path}: one language, accessible, no errors, no sideways scroll`, async ({ page }) => {
+    const errors = consoleErrors(page);
+    const res = await page.goto(path);
+    expect(res?.status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      `https://nicolas.kim${path === '/' ? '' : path}`,
+    );
+
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+
+    // Load wide, then narrow: images loaded at desktop size must still reflow on a phone.
+    // 375 is where the Spanish nav once overflowed while 320 and 390 looked fine.
+    for (const width of [1440, 390, 375, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await overflowX(page), `overflow at ${width}px`).toBe(0);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test('no email or phone anywhere: contact is LinkedIn and GitHub only', async ({ page }) => {
+  for (const { path } of pages) {
+    await page.goto(path);
+    await expect(page.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
+    expect(await page.locator('body').textContent()).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+|\+54\s?9?\s?11/);
+  }
+});
+
+test('404 speaks the language of the missing path', async ({ page }) => {
+  let res = await page.goto('/no-such-page');
+  expect(res?.status()).toBe(404);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('h1')).toHaveText('Wrong stop.');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+
+  res = await page.goto('/es/no-existe');
+  expect(res?.status()).toBe(404);
+  await page.waitForURL('**/es/404');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es-AR');
+  await expect(page.locator('h1')).toHaveText('Parada equivocada.');
+
+  // A path that merely starts with "es" is not Spanish.
+  await page.goto('/especial');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+for (const path of ['/', '/es']) {
+  test(`${path}: on a phone, LinkedIn is in the first viewport`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    const box = await page.locator('.board .btn.primary').boundingBox();
+    expect(box && box.y + box.height).toBeLessThanOrEqual(844);
+  });
+}
+
+test('reduced motion keeps every Nico still', async ({ browser }) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.mouse.wheel(0, 8000);
+  await page.waitForTimeout(800);
+  const sources = await page
+    .locator('img[data-loop]')
+    .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).currentSrc));
+  expect(sources.length).toBeGreaterThan(0);
+  for (const src of sources) expect(src).toMatch(/-still\.webp$/);
+  await page.close();
+});
+
+test('without JavaScript the whole story is there', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  await page.goto('/');
+  await expect(page.locator('[data-stop]')).toHaveCount(8);
+  // Folding the earlier stops is a phone enhancement; without JS every stop stays in view.
+  await expect(page.locator('.fold')).toBeHidden();
+  await expect(page.locator('#st-utn')).toBeVisible();
+  await expect(page.locator('.ad')).toHaveCount(6);
+  expect(await overflowX(page)).toBe(0);
+  await page.close();
+});
+
+test('llms.txt and the sitemap list the real pages', async ({ request }) => {
+  const llms = await request.get('/llms.txt');
+  expect(llms.headers()['content-type']).toContain('text/plain');
+  const text = await llms.text();
+  expect(text).toMatch(/^# Nicolas Kim/);
+  expect(text).toContain('https://nicolas.kim/projects/bimova');
+
+  const sitemap = await (await request.get('/sitemap-0.xml')).text();
+  expect(sitemap.match(/<loc>/g)).toHaveLength(24);
+  expect(sitemap).not.toContain('404');
+});
+
+test('every page in the sitemap has its share card (run `npm run og` after adding one)', async ({
+  request,
+}) => {
+  const sitemap = await (await request.get('/sitemap-0.xml')).text();
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1] ?? '').pathname);
+  const missing: string[] = [];
+  for (const path of urls) {
+    const html = await (await request.get(path)).text();
+    const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+    const res = image ? await request.get(new URL(image).pathname) : undefined;
+    if (res?.status() !== 200 || res.headers()['content-type'] !== 'image/jpeg') missing.push(path);
+  }
+  expect(missing).toEqual([]);
+});
