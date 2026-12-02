@@ -150,7 +150,11 @@ const lit = [
           <Doodle name={modo.doodle} />
           <h3><a href={page(modo.slug)}>{modo.name}</a></h3>
           <p class="kind">{modo.kind[locale]}</p>
-          <p class="big">{about.modoResult[locale]}</p>
+          <p class="big">
+            {about.modoResult[locale]
+              .split(/(\d+ ?%)/)
+              .map((part, i) => (i % 2 ? <span class="circled">{part}</span> : part))}
+          </p>
           <p class="stack">LangGraph · LangChain · MCP · evals · human-in-the-loop</p>
           <ul class="ad-links">
             {modo.links.map((l) => (
@@ -169,8 +173,8 @@ const lit = [
             <article class="ad drawn rust">
               <Doodle name="gear" />
               <h3>{t.rustTitle}</h3>
-              {rust.map((x) => (
-                <div class="sub">
+              {rust.map((x, i) => (
+                <div class:list={['sub', { tear: i > 0 }]}>
                   <h4>
                     <a href={page(x.slug)}>{x.name}</a> <span class="ver">{version(x)}</span>
                   </h4>
@@ -193,7 +197,7 @@ const lit = [
               <Doodle name="chip" />
               <h3>{t.inferenceTitle}</h3>
               <p>{t.inferenceLead}</p>
-              <ul class="pkgs">
+              <ul class="pkgs tear">
                 {inference.map((x) => (
                   <li>
                     <a href={page(x.slug)}>{x.name}</a>
@@ -641,19 +645,21 @@ const lit = [
   margin: 0 4% -3.4rem 0;
 }
 .ad-grid {
+  --gap: clamp(1.5rem, 2.6vw, 2.5rem);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(1.5rem, 2.6vw, 2.5rem);
+  gap: var(--gap);
   margin-top: var(--space-2);
 }
 .ad {
   --tilt: 0.4deg;
+  --pad: clamp(1.4rem, 2.6vw, 2.25rem);
   grid-column: span 6;
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
   border-radius: 1.4rem;
-  padding: clamp(1.4rem, 2.6vw, 2.25rem);
+  padding: var(--pad);
 }
 .ad::before {
   transform: rotate(var(--tilt));
@@ -729,9 +735,32 @@ const lit = [
   font-size: var(--step--1);
   font-variant-numeric: tabular-nums;
 }
-.sub + .sub {
-  padding-top: 0.9rem;
+/* The package ads are tickets: a dashed tear line from edge to edge, with a notch bitten out at each end. */
+.tear {
+  position: relative;
+  margin-inline: calc(-1 * var(--pad));
+  padding: 0.9rem var(--pad) 0;
   border-top: 3px dashed var(--ink);
+}
+.tear::before,
+.tear::after {
+  content: "";
+  position: absolute;
+  top: calc(-0.9rem - 1.5px);
+  width: 1.8rem;
+  height: 1.8rem;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 50%;
+  background: var(--grain), var(--tan);
+  filter: var(--boil);
+}
+.tear::before {
+  left: -0.9rem;
+  clip-path: inset(-20% -20% -20% 50%);
+}
+.tear::after {
+  right: -0.9rem;
+  clip-path: inset(-20% 50% -20% -20%);
 }
 .sub p {
   margin-top: 0.35rem;
@@ -742,7 +771,6 @@ const lit = [
 }
 .pkgs {
   list-style: none;
-  padding: 0;
   display: grid;
   gap: 0.6rem;
 }
@@ -795,6 +823,23 @@ const lit = [
   max-width: 36ch;
   text-wrap: balance;
 }
+/* The number that proves adoption, circled by hand in marker, the way a real ad would push it. */
+.circled {
+  position: relative;
+  margin-inline: 0.2em;
+  white-space: nowrap;
+  color: var(--skin);
+}
+.circled::after {
+  content: "";
+  position: absolute;
+  inset: -0.04em -0.4em -0.06em;
+  border: 3px solid var(--skin);
+  border-radius: 50%;
+  rotate: -5deg;
+  filter: var(--boil);
+  pointer-events: none;
+}
 .modo .stack {
   grid-area: stack;
 }
@@ -810,6 +855,26 @@ const lit = [
 .sun-bros-bazar {
   --fill: var(--skin);
   --tilt: 0.5deg;
+}
+/* Side by side, Bimova and Sun Bros hang from the carriage's ceiling rail on two cords each. */
+@media (min-width: 60.001rem) {
+  .bimova,
+  .sun-bros-bazar {
+    margin-top: 1.5rem;
+  }
+  .bimova::after,
+  .sun-bros-bazar::after {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: -2.4rem calc(var(--gap) / -2) auto;
+    height: 2.6rem;
+    background:
+      linear-gradient(var(--ink), var(--ink)) top / 100% 6px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) 22% 0 / 4px 100% no-repeat,
+      linear-gradient(var(--ink), var(--ink)) 78% 0 / 4px 100% no-repeat;
+    filter: var(--boil);
+  }
 }
 .rust {
   --fill: var(--denim);
@@ -964,6 +1029,8 @@ const lit = [
   position: sticky;
   top: calc(var(--header) + 2rem);
   align-self: start;
+  /* Set by ride.ts: the sticky ride ends with Nico beside the now ticket. Without JS he rides to the end. */
+  margin-bottom: var(--park, 0px);
 }
 .line h2 {
   font-size: var(--step-3);
@@ -1123,6 +1190,7 @@ const lit = [
   }
   .line-side {
     position: static;
+    margin-bottom: 0;
     display: flex;
     align-items: end;
     justify-content: space-between;

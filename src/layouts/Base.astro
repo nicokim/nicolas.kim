@@ -113,7 +113,12 @@ const seeds = (s: number) => [0, 4, 8, 12, 16, 20].map((d) => s + d).join(';');
       <nav class="site-nav" aria-label={locale === 'en' ? 'Main' : 'Principal'}>
         <ul>
           <li><a href={`${home}#projects`}>{t.projects}</a></li>
-          <li><a href={`${home}#contact`}>{t.contact}</a></li>
+          {/* On the home LinkedIn and GitHub are already in the hero and at the last stop. */}
+          {path !== '/' && (
+            <li>
+              <a href={`${home}#contact`}>{t.contact}</a>
+            </li>
+          )}
           <li>
             <a
               href={localePath(other, path)}

@@ -30,6 +30,18 @@ export function initRide() {
     else addEventListener('load', start, { once: true });
   }
 
+  // Beside the line, Nico rides down with you and parks pointing at the ticket of the stop that is now:
+  // his sticky column ends where that ticket ends, however tall the stops after it wrap.
+  const side = document.querySelector<HTMLElement>('.line-side');
+  const ticket = document.querySelector<HTMLElement>('.stop.now .ticket');
+  const grid = side?.parentElement;
+  if (side && ticket && grid) {
+    new ResizeObserver(() => {
+      const park = grid.getBoundingClientRect().bottom - ticket.getBoundingClientRect().bottom;
+      grid.style.setProperty('--park', `${Math.round(park)}px`);
+    }).observe(grid);
+  }
+
   const marker = document.querySelector<SVGGElement>('[data-marker]');
   const stops = document.querySelectorAll<HTMLElement>('[data-stop]');
   if (!marker || !stops.length) return;

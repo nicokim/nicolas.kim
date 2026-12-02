@@ -79,6 +79,8 @@ for (const path of ['/', '/es']) {
     await page.goto(path);
     const box = await page.locator('.board .btn.primary').boundingBox();
     expect(box && box.y + box.height).toBeLessThanOrEqual(844);
+    // The years are counted at build time; a recruiter reads them before the button.
+    await expect(page.locator('.board .role')).toHaveText(/^\d+ (years in|años en) software/);
   });
 }
 

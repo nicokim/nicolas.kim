@@ -148,11 +148,17 @@ export const languages = t(
   'Español (nativo) · Inglés (profesional)',
 );
 
+// Whole years since his first job on the line (IBM, Sept 2019), counted at build time so each deploy keeps it current.
+const yearsIn = Math.floor(
+  (Date.now() - Date.parse(stations.find((s) => s.id === 'ibm')?.start ?? '')) / (365.25 * 864e5),
+);
+
 // Copy follows his LinkedIn summary, shortened where needed.
 export const about = {
+  // Same length as the line it replaced: in Spanish at 390px one more line pushes LinkedIn off the first screen.
   role: t(
-    'Forward Deployed Engineer at MODO, the first one in the company.',
-    'Forward Deployed Engineer en MODO, el primero de la empresa.',
+    `${yearsIn} years in software, now MODO's first Forward Deployed Engineer.`,
+    `${yearsIn} años en software, hoy el primer Forward Deployed Engineer de MODO.`,
   ),
   statement: t(
     'I take AI agents out of the demo stage and into the daily work of real teams: learning how an area actually operates, finding where automation makes a difference, and building systems people trust enough to use.',
