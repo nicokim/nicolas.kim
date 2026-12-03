@@ -114,6 +114,14 @@ a {
 a:active {
   text-decoration-color: var(--ink);
 }
+a:not(.drawn):active {
+  background: linear-gradient(transparent 50%, color-mix(in oklab, var(--denim) 40%, transparent) 50%)
+    content-box;
+  box-decoration-break: clone;
+}
+a.drawn:active {
+  --fill: var(--tan);
+}
 @media (hover: hover) {
   a:hover {
     text-decoration-color: var(--ink);
@@ -212,7 +220,8 @@ dd {
   }
 }
 .btn:active {
-  transform: translateY(1px);
+  transform: translateY(2px) scale(0.97);
+  transition-duration: 0.06s;
 }
 .btn:focus-visible {
   border-radius: 999px;

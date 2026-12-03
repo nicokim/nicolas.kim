@@ -569,7 +569,8 @@ const lit = [
   }
 }
 .card:has(:is(h3, h4) a:active) {
-  transform: translateY(1px);
+  transform: translateY(2px) scale(0.99);
+  transition-duration: 0.06s;
 }
 .card::before {
   transform: rotate(var(--tilt));
