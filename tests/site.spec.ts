@@ -158,21 +158,27 @@ test('the home keeps its height once loaded', async ({ page }) => {
   expect(await height()).toBe(settled);
 });
 
-test('the marker stays on now while the stop being read lights its station', async ({ page }) => {
+test('the marker rides to the stop being read and parks on now outside the line', async ({ page }) => {
   await page.goto('/');
   const marker = page.locator('[data-marker]');
-  const parked = await marker.boundingBox();
+  const center = async (l: ReturnType<Page['locator']>) => {
+    const box = await l.boundingBox();
+    return box ? box.x + box.width / 2 : Number.NaN;
+  };
+  const parked = await center(marker);
   const here = page.locator('[data-map-here]');
   const now = (await here.textContent()) ?? '';
   const ibm = page.locator('[data-station="ibm"]');
   await ibm.click();
   await expect(ibm).toHaveAttribute('aria-current', 'location');
   await expect(here).toHaveText((await ibm.getAttribute('data-here')) ?? '');
-  expect(await marker.boundingBox()).toEqual(parked);
+  const station = await center(ibm.locator('.hit'));
+  expect(station).toBeLessThan(parked);
+  await expect.poll(async () => Math.abs((await center(marker)) - station)).toBeLessThanOrEqual(1);
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
   await expect(page.locator('[data-station][aria-current]')).toHaveCount(0);
   await expect(here).toHaveText(now);
-  expect(await marker.boundingBox()).toEqual(parked);
+  await expect.poll(async () => Math.abs((await center(marker)) - parked)).toBeLessThanOrEqual(1);
 });
 
 test('the line map is one Tab stop: Tab lands on now, the arrow keys ride the line', async ({ page }) => {

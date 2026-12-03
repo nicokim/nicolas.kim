@@ -85,19 +85,21 @@ export function initRide() {
     a.focus();
   });
 
-  const stops = document.querySelectorAll<HTMLElement>('[data-stop]');
-  if (!stops.length) return;
+  const marker = document.querySelector<SVGGElement>('[data-marker]');
+  const stops = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
+  const list = stops[0]?.parentElement;
+  if (!marker || !list) return;
+  const home = Number(marker.dataset.home);
   const here = document.querySelector<HTMLElement>('[data-map-here]');
   const parked = here?.textContent ?? '';
   const links = new Map(stations.map((a) => [a.dataset.station ?? '', a]));
 
-  const visible = new Set<string>();
+  const crossed = new Set<HTMLElement>();
+  let riding = false;
   const ride = () => {
-    const id = [...stops]
-      .map((s) => s.dataset.stop ?? '')
-      .filter((s) => visible.has(s))
-      .pop();
+    const id = riding ? stops.filter((s) => crossed.has(s)).pop()?.dataset.stop : undefined;
     const a = id ? links.get(id) : undefined;
+    marker.style.transform = `translateX(${(a ? Number(a.dataset.x) : home) - home}px)`;
     if (here) here.textContent = a?.dataset.here ?? parked;
     for (const [key, link] of links) {
       if (key === id) link.setAttribute('aria-current', 'location');
@@ -108,16 +110,22 @@ export function initRide() {
       rove();
     }
   };
-  const io = new IntersectionObserver(
+  const passed = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
-        const id = (e.target as HTMLElement).dataset.stop ?? '';
-        if (e.isIntersecting) visible.add(id);
-        else visible.delete(id);
+        if (e.isIntersecting) crossed.add(e.target as HTMLElement);
+        else crossed.delete(e.target as HTMLElement);
       }
       ride();
     },
-    { rootMargin: '-40% 0px -45% 0px' },
+    { rootMargin: '100000px 0px -55% 0px' },
   );
-  for (const s of stops) io.observe(s);
+  for (const s of stops) passed.observe(s);
+  new IntersectionObserver(
+    (entries) => {
+      riding = entries.at(-1)?.isIntersecting ?? riding;
+      ride();
+    },
+    { rootMargin: '-45% 0px -55% 0px' },
+  ).observe(list);
 }
