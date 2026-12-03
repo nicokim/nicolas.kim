@@ -188,6 +188,18 @@ test('the marker rides to the stop being read, stays on the first stop below the
   await expect.poll(async () => Math.abs((await center(marker)) - parked)).toBeLessThanOrEqual(1);
 });
 
+test('the playing drawings leave the main thread mostly idle', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('img.nico[src$="#play"]').first()).toBeAttached();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Performance.enable');
+  const busy = async () =>
+    (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration')?.value ?? 0;
+  const from = await busy();
+  await page.waitForTimeout(2000);
+  expect((await busy()) - from).toBeLessThan(1);
+});
+
 test('on a phone the folded earlier stops still carry the marker to the end of the line', async ({
   page,
 }) => {
