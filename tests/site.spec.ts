@@ -158,7 +158,9 @@ test('the home keeps its height once loaded', async ({ page }) => {
   expect(await height()).toBe(settled);
 });
 
-test('the marker rides to the stop being read and parks on now outside the line', async ({ page }) => {
+test('the marker rides to the stop being read, stays on the first stop below the line and parks above it', async ({
+  page,
+}) => {
   await page.goto('/');
   const marker = page.locator('[data-marker]');
   const center = async (l: ReturnType<Page['locator']>) => {
@@ -176,9 +178,31 @@ test('the marker rides to the stop being read and parks on now outside the line'
   expect(station).toBeLessThan(parked);
   await expect.poll(async () => Math.abs((await center(marker)) - station)).toBeLessThanOrEqual(1);
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  const utn = page.locator('[data-station="utn"]');
+  await expect(utn).toHaveAttribute('aria-current', 'location');
+  const origin = await center(utn.locator('.hit'));
+  await expect.poll(async () => Math.abs((await center(marker)) - origin)).toBeLessThanOrEqual(1);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(page.locator('[data-station][aria-current]')).toHaveCount(0);
   await expect(here).toHaveText(now);
   await expect.poll(async () => Math.abs((await center(marker)) - parked)).toBeLessThanOrEqual(1);
+});
+
+test('on the home the name scrolls back up without a reload, and the language switch keeps your place', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const ibm = () =>
+    page.evaluate(() => document.getElementById('st-ibm')?.scrollIntoView({ behavior: 'instant' }));
+  await page.evaluate(() => Object.assign(window, { stayed: true }));
+  await ibm();
+  await page.locator('.site-header .name').click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  expect(await page.evaluate(() => 'stayed' in window)).toBe(true);
+  await ibm();
+  await page.locator('.site-nav a[hreflang]').evaluate((a) => (a as HTMLElement).click());
+  await page.waitForURL('**/es#st-ibm');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es-AR');
 });
 
 test('the line map is one Tab stop: Tab lands on now, the arrow keys ride the line', async ({ page }) => {

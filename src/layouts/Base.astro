@@ -78,7 +78,7 @@ const boils = [
 
     <a class="skip btn drawn" href="#main">{t.skip}</a>
     <header class="site-header">
-      <a class="name lettering" href={home}>Nicolas <span>Kim</span></a>
+      <a class="name lettering" href={path === '/' ? '#top' : home}>Nicolas <span>Kim</span></a>
       <nav class="map-slot" aria-label={t.line}><LineMap locale={locale} home={home} /></nav>
       <nav class="site-nav" aria-label={locale === 'en' ? 'Main' : 'Principal'}>
         <ul>

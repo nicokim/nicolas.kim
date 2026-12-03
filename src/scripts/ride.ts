@@ -59,6 +59,14 @@ export function initRide() {
     }
   }
 
+  const switchLang = document.querySelector<HTMLAnchorElement>('.site-nav a[hreflang]');
+  switchLang?.addEventListener('click', () => {
+    const at = [...document.querySelectorAll<HTMLElement>('main section[id], [data-stop], #contact')]
+      .filter((e) => e.checkVisibility() && e.getBoundingClientRect().top <= innerHeight * 0.45)
+      .pop();
+    if (at) switchLang.hash = at.id;
+  });
+
   const map = document.querySelector('[data-map]');
   const stations = [...document.querySelectorAll<SVGAElement>('[data-station]')];
   const nowStation = stations.find((a) => a.querySelector('.now')) ?? stations[0];
@@ -87,17 +95,15 @@ export function initRide() {
 
   const marker = document.querySelector<SVGGElement>('[data-marker]');
   const stops = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
-  const list = stops[0]?.parentElement;
-  if (!marker || !list) return;
+  if (!marker || !stops.length) return;
   const home = Number(marker.dataset.home);
   const here = document.querySelector<HTMLElement>('[data-map-here]');
   const parked = here?.textContent ?? '';
   const links = new Map(stations.map((a) => [a.dataset.station ?? '', a]));
 
   const crossed = new Set<HTMLElement>();
-  let riding = false;
   const ride = () => {
-    const id = riding ? stops.filter((s) => crossed.has(s)).pop()?.dataset.stop : undefined;
+    const id = stops.filter((s) => crossed.has(s)).pop()?.dataset.stop;
     const a = id ? links.get(id) : undefined;
     marker.style.transform = `translateX(${(a ? Number(a.dataset.x) : home) - home}px)`;
     if (here) here.textContent = a?.dataset.here ?? parked;
@@ -121,11 +127,4 @@ export function initRide() {
     { rootMargin: '100000px 0px -55% 0px' },
   );
   for (const s of stops) passed.observe(s);
-  new IntersectionObserver(
-    (entries) => {
-      riding = entries.at(-1)?.isIntersecting ?? riding;
-      ride();
-    },
-    { rootMargin: '-45% 0px -55% 0px' },
-  ).observe(list);
 }
