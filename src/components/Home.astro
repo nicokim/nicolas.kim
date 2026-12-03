@@ -561,6 +561,15 @@ const lit = [
   gap: 0.8rem;
   border-radius: 1.4rem;
   padding: var(--pad);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) {
+  .card:has(:is(h3, h4) a:hover) {
+    transform: translateY(-4px) rotate(-0.5deg);
+  }
+}
+.card:has(:is(h3, h4) a:active) {
+  transform: translateY(1px);
 }
 .card::before {
   transform: rotate(var(--tilt));

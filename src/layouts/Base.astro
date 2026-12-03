@@ -223,10 +223,6 @@ initRide();
   text-decoration: none;
   white-space: nowrap;
 }
-.site-nav a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--denim);
-}
 .still {
   display: grid;
   place-items: center;
@@ -244,6 +240,10 @@ initRide();
   display: none;
 }
 @media (hover: hover) {
+  .site-nav a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--denim);
+  }
   .still:hover {
     background: var(--tan);
   }

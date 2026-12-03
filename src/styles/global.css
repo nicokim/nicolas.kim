@@ -68,6 +68,7 @@
 }
 
 html {
+  -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
   scroll-padding-top: calc(var(--header) + 1rem);
@@ -110,8 +111,13 @@ a {
   text-underline-offset: 0.22em;
   text-decoration-color: var(--denim);
 }
-a:hover {
+a:active {
   text-decoration-color: var(--ink);
+}
+@media (hover: hover) {
+  a:hover {
+    text-decoration-color: var(--ink);
+  }
 }
 
 :focus-visible {
@@ -200,8 +206,10 @@ dd {
 .btn.primary {
   --fill: var(--denim);
 }
-.btn:hover {
-  transform: translateY(-3px) rotate(-1deg);
+@media (hover: hover) {
+  .btn:hover {
+    transform: translateY(-3px) rotate(-1deg);
+  }
 }
 .btn:active {
   transform: translateY(1px);

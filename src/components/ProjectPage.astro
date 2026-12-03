@@ -234,8 +234,10 @@ const facts = [...p.facts.slice(0, 1), ...release, ...p.facts.slice(1)];
   text-decoration: none;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.next-card:hover {
-  transform: translateX(6px);
+@media (hover: hover) {
+  .next-card:hover {
+    transform: translateX(6px);
+  }
 }
 .next-card > :not(:global(.icon)) {
   grid-column: 1;

@@ -149,9 +149,13 @@ const next = {
   fill: transparent;
   stroke: none;
 }
-a:hover .hit,
 a:focus-visible .hit {
   fill: color-mix(in oklab, var(--denim) 22%, transparent);
+}
+@media (hover: hover) {
+  a:hover .hit {
+    fill: color-mix(in oklab, var(--denim) 22%, transparent);
+  }
 }
 a:focus-visible .hit {
   stroke: var(--ink);
