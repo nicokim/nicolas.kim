@@ -10,11 +10,6 @@
     }
     @font-face {
       font-family: "M PLUS Rounded 1c";
-      font-weight: 500;
-      src: url("../src/assets/fonts/m-plus-rounded-1c-500-latin.woff2") format("woff2");
-    }
-    @font-face {
-      font-family: "M PLUS Rounded 1c";
       font-weight: 800;
       src: url("../src/assets/fonts/m-plus-rounded-1c-800-latin.woff2") format("woff2");
     }
@@ -24,6 +19,8 @@
       --tee: #f7f7f7;
       --denim: #6485a6;
       --paper: #f3ebdc;
+      --skin: #fddbc2;
+      --navy: #373c46;
       --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
     * {
@@ -32,7 +29,7 @@
     }
     body {
       font-family: "M PLUS Rounded 1c", sans-serif;
-      font-weight: 500;
+      font-weight: 800;
       color: var(--ink);
     }
     .card {
@@ -40,79 +37,161 @@
       width: 1200px;
       height: 630px;
       overflow: hidden;
-      background: var(--grain), var(--paper);
+      background: var(--grain), linear-gradient(var(--skin) 10%, var(--tan) 78%);
     }
-    .line {
+    .city {
       position: absolute;
-      inset: 34px 0 auto;
-      width: 1200px;
-      height: 60px;
+      left: -40px;
+      bottom: 104px;
+      height: 190px;
+      width: auto;
+    }
+    .city.far {
+      left: -300px;
+      height: 230px;
+    }
+    .city.near {
       filter: url(#boil);
     }
-    .wall {
+    .platform {
       position: absolute;
       inset: auto 0 0;
-      height: 112px;
-      background: var(--grain), var(--tan);
+      height: 110px;
+      background: var(--grain), var(--paper);
     }
-    .wall::before {
+    .platform::before {
       content: "";
       position: absolute;
       inset: -4px 0 auto;
-      height: 7px;
+      height: 8px;
       background: var(--ink);
       filter: url(#boil);
     }
-    .words {
+    .platform::after {
+      content: "";
       position: absolute;
-      left: 72px;
-      top: 128px;
-      width: 650px;
-      height: 360px;
+      inset: 22px 0 auto;
+      border-top: 6px dashed var(--denim);
+    }
+    .post {
+      position: absolute;
+      bottom: 100px;
+      width: 24px;
+      height: 148px;
+      background: var(--navy);
+      border: 5px solid var(--ink);
+      filter: url(#boil);
+    }
+    .post.a {
+      left: 190px;
+    }
+    .post.b {
+      left: 650px;
+    }
+    .sign {
+      position: absolute;
+      z-index: 2;
+      isolation: isolate;
+      left: 64px;
+      top: 86px;
+      width: 760px;
+      height: 300px;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) 78px;
+    }
+    .sign::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border: 7px solid var(--ink);
+      border-radius: 22px;
+      background: var(--tee);
+      filter: url(#boil);
+    }
+    .face {
       display: flex;
       flex-direction: column;
+      align-items: center;
       justify-content: center;
-      gap: 18px;
+      gap: 10px;
+      padding: 16px 40px 34px;
+      overflow: hidden;
+      text-align: center;
     }
     h1 {
+      max-width: 100%;
       font-family: "Mochiy Pop One", sans-serif;
       font-weight: 400;
       line-height: 1.05;
-      letter-spacing: 0.03em;
-      -webkit-text-fill-color: var(--tee);
-      -webkit-text-stroke: 0.13em var(--ink);
-      paint-order: stroke fill;
-      text-shadow: 0.07em 0.08em 0 var(--denim);
-      filter: url(#boil-soft);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
     }
-    .kicker {
-      font-weight: 800;
-      font-size: 34px;
+    .sub {
+      font-size: 30px;
       line-height: 1.2;
+      text-wrap: balance;
     }
-    .desc {
-      font-size: 27px;
-      line-height: 1.45;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+    .band {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 7px 7px;
+      padding: 0 28px;
+      border-radius: 0 0 15px 15px;
+      background: var(--denim);
+      color: var(--tee);
+    }
+    .band::before {
+      content: "";
+      position: absolute;
+      inset: -5px 0 auto;
+      height: 6px;
+      background: var(--ink);
+    }
+    .band span {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 300px;
+      white-space: nowrap;
+    }
+    .band span svg {
+      flex: none;
+      width: 16px;
+    }
+    .here {
+      position: absolute;
+      left: 50%;
+      top: -31px;
+      width: 62px;
+      translate: -50% 0;
     }
     .site {
       position: absolute;
-      left: 72px;
-      bottom: 38px;
-      font-weight: 800;
+      left: 64px;
+      bottom: 30px;
       font-size: 30px;
     }
     .nico {
       position: absolute;
-      right: 64px;
-      bottom: 40px;
+      filter: url(#boil);
+    }
+    .nico.wave {
+      right: 70px;
+      bottom: 58px;
       height: 440px;
     }
+    .nico.point {
+      right: 40px;
+      bottom: 52px;
+      height: 450px;
+    }
     .nico.laptop {
-      height: 350px;
+      right: 40px;
+      bottom: 40px;
+      height: 330px;
     }
     .icon {
       position: relative;
@@ -135,43 +214,97 @@
         <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="1" />
         <feDisplacementMap in="SourceGraphic" scale="4.5" xChannelSelector="R" yChannelSelector="G" />
       </filter>
-      <filter id="boil-soft" x="-5%" y="-10%" width="110%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" />
-        <feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
     </svg>
 
     <div class="card" id="card" hidden>
-      <svg class="line" viewBox="0 0 1200 60" aria-hidden="true">
-        <rect width="1200" height="60" fill="none" />
-        <path d="M72 30H1040" stroke="#040303" stroke-width="16" stroke-linecap="round" />
-        <path d="M72 30H1040" stroke="#6485a6" stroke-width="8" stroke-linecap="round" />
-        <path
-          d="M1060 30h70"
-          stroke="#040303"
-          stroke-width="5"
-          stroke-dasharray="9 9"
-          stroke-linecap="round"
-        />
-        <g fill="#f7f7f7" stroke="#040303" stroke-width="4">
-          <circle cx="72" cy="30" r="9" />
-          <circle cx="420" cy="30" r="9" />
-          <circle cx="505" cy="30" r="9" />
-          <circle cx="666" cy="30" r="9" />
-          <circle cx="800" cy="30" r="9" />
-          <circle cx="900" cy="30" r="9" />
+      <svg class="city far" viewBox="0 0 3984 440" aria-hidden="true">
+        <g stroke="#040303" stroke-width="5" stroke-linejoin="round" fill="#6485a6">
+          <path
+            d="M0 440V300h70v-40h60v60h50v-90h40l20-40 20 40v120h60v-30h80v50h70V300h50v80h90v-40h60v60h70V250h30v150h80v-50h70v70h60v-80h90v40h70V440Z"
+            transform="translate(0 0)"
+          />
+          <path
+            d="M0 440V300h70v-40h60v60h50v-90h40l20-40 20 40v120h60v-30h80v50h70V300h50v80h90v-40h60v60h70V250h30v150h80v-50h70v70h60v-80h90v40h70V440Z"
+            transform="translate(1328 0)"
+          />
+          <path
+            d="M0 440V300h70v-40h60v60h50v-90h40l20-40 20 40v120h60v-30h80v50h70V300h50v80h90v-40h60v60h70V250h30v150h80v-50h70v70h60v-80h90v40h70V440Z"
+            transform="translate(2656 0)"
+          />
         </g>
-        <circle cx="1000" cy="30" r="22" fill="#e0ccaf" stroke="#040303" stroke-width="6" />
-        <circle cx="1000" cy="30" r="7" fill="#040303" />
       </svg>
-      <div class="wall"></div>
-      <div class="words">
-        <h1 id="title">Nicolas Kim</h1>
-        <p class="kicker" id="kicker"></p>
-        <p class="desc" id="desc"></p>
+      <svg class="city near" viewBox="0 0 3984 440" aria-hidden="true">
+        <g transform="translate(0 0)">
+          <path
+            d="M0 440v-80h120v-36h90v50h110v-70h70v80h140v-30h100v44h120v-60h90v70h130v-40h110v50h128v52Z"
+            fill="#373c46"
+            stroke="#040303"
+            stroke-width="6"
+            stroke-linejoin="round"
+          />
+          <rect x="140" y="340" width="12" height="14" fill="#fddbc2" />
+          <rect x="250" y="388" width="12" height="14" fill="#fddbc2" />
+          <rect x="480" y="398" width="12" height="14" fill="#fddbc2" />
+          <rect x="760" y="384" width="12" height="14" fill="#fddbc2" />
+          <rect x="1020" y="398" width="12" height="14" fill="#fddbc2" />
+          <rect x="1150" y="380" width="12" height="14" fill="#fddbc2" />
+        </g>
+        <g transform="translate(1328 0)">
+          <path
+            d="M0 440v-80h120v-36h90v50h110v-70h70v80h140v-30h100v44h120v-60h90v70h130v-40h110v50h128v52Z"
+            fill="#373c46"
+            stroke="#040303"
+            stroke-width="6"
+            stroke-linejoin="round"
+          />
+          <rect x="140" y="340" width="12" height="14" fill="#fddbc2" />
+          <rect x="250" y="388" width="12" height="14" fill="#fddbc2" />
+          <rect x="480" y="398" width="12" height="14" fill="#fddbc2" />
+          <rect x="760" y="384" width="12" height="14" fill="#fddbc2" />
+          <rect x="1020" y="398" width="12" height="14" fill="#fddbc2" />
+          <rect x="1150" y="380" width="12" height="14" fill="#fddbc2" />
+        </g>
+        <g transform="translate(2656 0)">
+          <path
+            d="M0 440v-80h120v-36h90v50h110v-70h70v80h140v-30h100v44h120v-60h90v70h130v-40h110v50h128v52Z"
+            fill="#373c46"
+            stroke="#040303"
+            stroke-width="6"
+            stroke-linejoin="round"
+          />
+          <rect x="140" y="340" width="12" height="14" fill="#fddbc2" />
+          <rect x="250" y="388" width="12" height="14" fill="#fddbc2" />
+          <rect x="480" y="398" width="12" height="14" fill="#fddbc2" />
+          <rect x="760" y="384" width="12" height="14" fill="#fddbc2" />
+          <rect x="1020" y="398" width="12" height="14" fill="#fddbc2" />
+          <rect x="1150" y="380" width="12" height="14" fill="#fddbc2" />
+        </g>
+      </svg>
+      <div class="platform"></div>
+      <div class="post a"></div>
+      <div class="post b"></div>
+      <div class="sign">
+        <div class="face" id="face">
+          <h1 id="name">Nicolas Kim</h1>
+          <p class="sub" id="sub"></p>
+        </div>
+        <div class="band">
+          <span id="prev-stop"
+            ><svg aria-hidden="true" viewBox="0 0 16 18"><path d="M0 9 16 0v18z" fill="#f7f7f7" /></svg
+            ><b id="prev"></b></span
+          >
+          <svg class="here" viewBox="0 0 60 60" aria-hidden="true">
+            <circle cx="30" cy="30" r="20" fill="#e0ccaf" stroke="#040303" stroke-width="6" />
+            <circle cx="30" cy="30" r="7" fill="#040303" />
+          </svg>
+          <span id="next-stop"
+            ><b id="next"></b
+            ><svg aria-hidden="true" viewBox="0 0 16 18"><path d="M16 9 0 0v18z" fill="#f7f7f7" /></svg></span
+          >
+        </div>
       </div>
       <p class="site">nicolas.kim</p>
-      <img class="nico" id="nico" src="../public/nico/phones.svg" alt="">
+      <img class="nico" id="nico" src="../public/nico/wave.svg" alt="">
     </div>
 
     <div class="icon" id="icon" hidden><img src="../public/nico/phones.svg" alt=""></div>

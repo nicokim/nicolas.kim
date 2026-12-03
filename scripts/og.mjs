@@ -1,6 +1,8 @@
 import { globSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { chromium } from '@playwright/test';
+import { stations, underConstruction } from '../src/data/career.ts';
+import { projects } from '../src/data/projects.ts';
 
 const ROOT = new URL('..', import.meta.url);
 const meta = (html, prop) => {
@@ -13,16 +15,33 @@ const meta = (html, prop) => {
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>');
 };
-const pose = (path) =>
-  path.includes('/projects/') ? 'laptop' : path.endsWith('/cv.png') ? 'point' : 'phones';
+const before = stations.at(-2);
+if (!before) throw new Error('career.ts needs two stations');
+const line = { prev: `${before.short} ’${before.start.slice(2, 4)}`, next: underConstruction.org };
 
 const cards = new Map();
 for (const file of globSync('dist/**/*.html', { cwd: ROOT })) {
   const html = readFileSync(new URL(file, ROOT), 'utf8');
   if (html.includes('content="noindex')) continue;
   const out = `public${new URL(meta(html, 'og:image')).pathname}`;
+  const locale = out.split('/')[2];
+  const slug = out.match(/\/projects\/([\w-]+)\.jpg$/)?.[1];
+  const i = projects.findIndex((p) => p.slug === slug);
+  const p = projects[i];
+  if (slug && !p) throw new Error(`no project ${slug}`);
   const [title, ...rest] = meta(html, 'og:title').split(' · ');
-  cards.set(out, { title, kicker: rest.join(' · '), desc: meta(html, 'og:description'), nico: pose(out) });
+  cards.set(
+    out,
+    p
+      ? {
+          name: p.name,
+          sub: p.kind[locale],
+          prev: projects.at(i - 1).name,
+          next: projects[(i + 1) % projects.length].name,
+          nico: 'laptop',
+        }
+      : { name: title, sub: rest.join(' · '), ...line, nico: out.endsWith('/cv.jpg') ? 'point' : 'wave' },
+  );
 }
 if (cards.size === 0) throw new Error('no built pages: run `npm run build` first');
 
@@ -32,30 +51,29 @@ await page.goto(new URL('scripts/og.html', ROOT).href);
 await page.evaluate(() => document.fonts.ready);
 
 for (const [out, card] of cards) {
-  await page.evaluate(async ({ title, kicker, desc, nico }) => {
+  await page.evaluate(async ({ name, sub, prev, next, nico }) => {
     const $ = (id) => document.getElementById(id);
     $('card').hidden = false;
-    $('title').textContent = title;
-    $('kicker').textContent = kicker;
-    $('desc').textContent = desc;
+    $('name').textContent = name;
+    $('sub').textContent = sub;
+    $('prev').textContent = prev;
+    $('next').textContent = next;
     const img = $('nico');
     img.src = `../public/nico/${nico}.svg`;
     img.className = `nico ${nico}`;
     await img.decode();
-    const h1 = $('title');
-    const words = h1.parentElement;
-    const fits = (size, lines) => {
-      h1.style.fontSize = `${size}px`;
-      return (
-        h1.scrollWidth <= h1.clientWidth &&
-        h1.offsetHeight <= size * 1.05 * lines + 2 &&
-        words.scrollHeight <= words.clientHeight
-      );
+    const fit = (el, from, to, step, over) => {
+      for (let px = from; px >= to; px -= step) {
+        el.style.fontSize = `${px}px`;
+        if (!over()) return;
+      }
     };
-    for (const lines of [1, 2]) {
-      let size = 124;
-      while (size > 56 && !fits(size, lines)) size -= 4;
-      if (fits(size, lines)) break;
+    const h1 = $('name');
+    const face = $('face');
+    fit(h1, 88, 44, 2, () => h1.scrollWidth > h1.clientWidth || face.scrollHeight > face.clientHeight);
+    for (const id of ['prev-stop', 'next-stop']) {
+      const stop = $(id);
+      fit(stop, 28, 18, 1, () => stop.scrollWidth > stop.clientWidth);
     }
   }, card);
   mkdirSync(new URL(dirname(out), ROOT), { recursive: true });
