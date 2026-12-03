@@ -19,7 +19,7 @@ const Y = 37;
 const PAD = 16;
 const FROM = 2015;
 const TO = 2027.4;
-const x = (y: number) => Math.round(PAD + ((y - FROM) / (TO - FROM)) * (W - 2 * PAD));
+const x = (y: number) => Math.round(W - PAD - ((y - FROM) / (TO - FROM)) * (W - 2 * PAD));
 const above = new Set(['ibm', 'prodigio-devops', 'modo-ai', 'unir']);
 const yy = (d: string) => `’${d.slice(2, 4)}`;
 const stretch = (s: (typeof stations)[number]) => {
@@ -68,14 +68,34 @@ const next = {
     ></path>
     <path
       class="dash"
-      d={`M${now.x + 14} ${Y}H${next.x - 10}`}
+      d={`M${now.x - 14} ${Y}H${next.x + 10}`}
       stroke="#040303"
       stroke-width="5"
       stroke-dasharray="3 9"
       stroke-linecap="round"
     ></path>
   </g>
-  {stops.map((s) => (
+  <a href={`${home}#st-unir`} data-station="unir" data-x={next.x} data-here={underConstruction.org}>
+    <title>{next.aria}</title>
+    <circle class="hit" cx={next.x} cy={Y} r="17" />
+    <g class="ink">
+      <circle cx={next.x} cy={Y} r="18" fill="none"></circle>
+      <circle
+        class="st"
+        cx={next.x}
+        cy={Y}
+        r="8"
+        fill="#f3ebdc"
+        stroke="#040303"
+        stroke-width="4"
+        stroke-dasharray="5 4.5"
+      />
+    </g>
+    <text x={next.x + 6} y="11" text-anchor="middle" class="map-label">
+      {underConstruction.org}
+    </text>
+  </a>
+  {[...stops].reverse().map((s) => (
     <a href={`${home}#st-${s.id}`} data-station={s.id} data-x={s.x} data-here={s.here}>
       <title>{s.aria}</title>
       <circle class="hit" cx={s.x} cy={Y} r="17" />
@@ -100,26 +120,6 @@ const next = {
       </text>
     </a>
   ))}
-  <a href={`${home}#st-unir`} data-station="unir" data-x={next.x} data-here={underConstruction.org}>
-    <title>{next.aria}</title>
-    <circle class="hit" cx={next.x} cy={Y} r="17" />
-    <g class="ink">
-      <circle cx={next.x} cy={Y} r="18" fill="none"></circle>
-      <circle
-        class="st"
-        cx={next.x}
-        cy={Y}
-        r="8"
-        fill="#f3ebdc"
-        stroke="#040303"
-        stroke-width="4"
-        stroke-dasharray="5 4.5"
-      />
-    </g>
-    <text x={next.x - 6} y="11" text-anchor="middle" class="map-label">
-      {underConstruction.org}
-    </text>
-  </a>
   <g class="marker ink" data-marker data-home={next.x} aria-hidden="true">
     <circle cx={next.x} cy={Y} r="25" fill="none"></circle>
     <circle cx={next.x} cy={Y} r="18.5" fill="none" stroke="#040303" stroke-width="9"></circle>

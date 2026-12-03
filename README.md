@@ -21,7 +21,7 @@
 
 ## The ride
 
-A career drawn as a train line. Every job is a station, newest first. The line map in the header keeps its marker on _now_ and lights the station you are reading. Projects hang like carriage ads, the CV fits on one page, and if you get off at the wrong stop, Nico is asleep at his desk.
+A career drawn as a train line. Every job is a station, newest first. The line map in the header runs the same way, newest on the left, and its marker rides to the station you are reading. Projects hang like carriage ads, the CV fits on one page, and if you get off at the wrong stop, Nico is asleep at his desk.
 
 Nico is six SVGs traced from his original character sheets, about 64 KB gzipped for all of them. Each file is a still drawing. Loaded as `pose.svg#play`, its own CSS makes it move: a sway, a breath, a wave. On the site an SVG turbulence filter makes the ink boil. The pause button in the header and `prefers-reduced-motion` stop both.
 

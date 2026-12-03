@@ -175,7 +175,7 @@ test('the marker rides to the stop being read, stays on the first stop below the
   await expect(ibm).toHaveAttribute('aria-current', 'location');
   await expect(here).toHaveText((await ibm.getAttribute('data-here')) ?? '');
   const station = await center(ibm.locator('.hit'));
-  expect(station).toBeLessThan(parked);
+  expect(station).toBeGreaterThan(parked);
   await expect.poll(async () => Math.abs((await center(marker)) - station)).toBeLessThanOrEqual(1);
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
   const utn = page.locator('[data-station="utn"]');
@@ -214,11 +214,11 @@ test('the line map is one Tab stop: Tab lands on now, the arrow keys ride the li
   const ring = await page.locator('[data-station="modo-fde"] .hit').boundingBox();
   const marker = await page.locator('[data-marker]').boundingBox();
   expect(ring && marker && ring.width).toBeGreaterThan(marker?.width ?? 0);
-  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowRight');
   await expect(page.locator('[data-station="modo-ai"]')).toBeFocused();
-  await page.keyboard.press('End');
-  await expect(page.locator('[data-station="unir"]')).toBeFocused();
   await page.keyboard.press('Home');
+  await expect(page.locator('[data-station="unir"]')).toBeFocused();
+  await page.keyboard.press('End');
   await expect(page.locator('[data-station="utn"]')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.locator('.site-nav a').first()).toBeFocused();
