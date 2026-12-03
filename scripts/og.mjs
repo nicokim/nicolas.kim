@@ -1,7 +1,6 @@
 import { globSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { chromium } from '@playwright/test';
-import { stations, underConstruction } from '../src/data/career.ts';
 import { projects } from '../src/data/projects.ts';
 
 const ROOT = new URL('..', import.meta.url);
@@ -15,9 +14,7 @@ const meta = (html, prop) => {
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>');
 };
-const before = stations.at(-2);
-if (!before) throw new Error('career.ts needs two stations');
-const line = { prev: `${before.short} ’${before.start.slice(2, 4)}`, next: underConstruction.org };
+const site = { prev: 'Portfolio', next: 'CV', stops: false };
 
 const cards = new Map();
 for (const file of globSync('dist/**/*.html', { cwd: ROOT })) {
@@ -39,8 +36,9 @@ for (const file of globSync('dist/**/*.html', { cwd: ROOT })) {
           prev: projects.at(i - 1).name,
           next: projects[(i + 1) % projects.length].name,
           nico: 'laptop',
+          stops: true,
         }
-      : { name: title, sub: rest.join(' · '), ...line, nico: out.endsWith('/cv.jpg') ? 'point' : 'wave' },
+      : { name: title, sub: rest.join(' · '), ...site, nico: out.endsWith('/cv.jpg') ? 'point' : 'wave' },
   );
 }
 if (cards.size === 0) throw new Error('no built pages: run `npm run build` first');
@@ -51,9 +49,10 @@ await page.goto(new URL('scripts/og.html', ROOT).href);
 await page.evaluate(() => document.fonts.ready);
 
 for (const [out, card] of cards) {
-  await page.evaluate(async ({ name, sub, prev, next, nico }) => {
+  await page.evaluate(async ({ name, sub, prev, next, nico, stops }) => {
     const $ = (id) => document.getElementById(id);
     $('card').hidden = false;
+    $('card').classList.toggle('stops', stops);
     $('name').textContent = name;
     $('sub').textContent = sub;
     $('prev').textContent = prev;
