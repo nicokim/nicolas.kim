@@ -38,6 +38,7 @@ const span = (years: string) => years.replace(/-$/, `-${t.now}`).replace('-', ' 
 const split = stations.findIndex((s) => s.org === stations.at(-1)?.org);
 const earlier = stations.slice(0, Math.max(split, 0));
 const earlierYears = `${earlier[0]?.years.slice(0, 4)} – ${earlier.at(-1)?.years.slice(-4)}`;
+const earlierHere = `${t.earlier} ’${earlierYears.slice(2, 4)}–’${earlierYears.slice(-2)}`;
 const line = stations.map((s, i) => ({ ...s, now: i === stations.length - 1, earlier: i < split })).reverse();
 const firstEarlier = line.findIndex((s) => s.earlier);
 
@@ -224,7 +225,7 @@ const lit = [
             return (
               <Fragment>
                 {i === firstEarlier && (
-                  <li class="stop fold">
+                  <li id="st-earlier" class="stop fold" data-stop={earlier[0]?.id} data-here={earlierHere}>
                     <span class="dot" aria-hidden="true" />
                     <p class="when">{earlierYears}</p>
                     <button

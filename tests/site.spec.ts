@@ -188,6 +188,32 @@ test('the marker rides to the stop being read, stays on the first stop below the
   await expect.poll(async () => Math.abs((await center(marker)) - parked)).toBeLessThanOrEqual(1);
 });
 
+test('on a phone the folded earlier stops still carry the marker to the end of the line', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const marker = page.locator('[data-marker]');
+  const here = page.locator('[data-map-here]');
+  const utn = page.locator('[data-station="utn"]');
+  const end = async () => {
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    const box = await utn.locator('.hit').boundingBox();
+    const x = box ? box.x + box.width / 2 : Number.NaN;
+    await expect
+      .poll(async () => {
+        const m = await marker.boundingBox();
+        return m ? Math.abs(m.x + m.width / 2 - x) : Number.NaN;
+      })
+      .toBeLessThanOrEqual(1);
+  };
+  await end();
+  await expect(here).toHaveText(/^Earlier ’\d\d–’\d\d$/);
+  await page.locator('.fold-open').click();
+  await end();
+  await expect(here).toHaveText((await utn.getAttribute('data-here')) ?? '');
+});
+
 test('on the home the name scrolls back up without a reload, and the language switch keeps your place', async ({
   page,
 }) => {
@@ -241,7 +267,7 @@ test('reduced motion keeps every Nico still', async ({ browser }) => {
 test('without JavaScript the whole story is there', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   await page.goto('/');
-  await expect(page.locator('[data-stop]')).toHaveCount(8);
+  await expect(page.locator('[data-stop]:not(.fold)')).toHaveCount(8);
   await expect(page.locator('[data-stop]').first()).toHaveAttribute('data-stop', 'unir');
   await expect(page.locator('[data-stop]').last()).toHaveAttribute('data-stop', 'utn');
   await expect(page.locator('.fold')).toBeHidden();

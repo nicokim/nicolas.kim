@@ -103,10 +103,11 @@ export function initRide() {
 
   const crossed = new Set<HTMLElement>();
   const ride = () => {
-    const id = stops.filter((s) => crossed.has(s)).pop()?.dataset.stop;
+    const at = stops.filter((s) => crossed.has(s)).pop();
+    const id = at?.dataset.stop;
     const a = id ? links.get(id) : undefined;
     marker.style.transform = `translateX(${(a ? Number(a.dataset.x) : home) - home}px)`;
-    if (here) here.textContent = a?.dataset.here ?? parked;
+    if (here) here.textContent = at?.dataset.here ?? a?.dataset.here ?? parked;
     for (const [key, link] of links) {
       if (key === id) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
