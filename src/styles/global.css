@@ -22,6 +22,7 @@
   --step-3: clamp(2.1rem, 1.5rem + 2.6vw, 3.6rem);
 
   --gutter: clamp(1rem, 3.9vw, 3.5rem);
+  --edge: max(var(--gutter), (100% - 82rem) / 2);
   --space-1: 0.5rem;
   --space-2: 1rem;
   --space-3: 1.5rem;

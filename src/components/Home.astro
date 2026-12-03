@@ -306,7 +306,7 @@ const lit = [
 }
 .window {
   position: relative;
-  margin-inline: var(--gutter);
+  margin-inline: var(--edge);
   height: var(--window);
   border-radius: 3.5rem;
 }
@@ -368,15 +368,15 @@ const lit = [
   filter: var(--boil);
 }
 .strap.one {
-  left: 66%;
+  left: calc(66% - 0.32 * (var(--edge) - var(--gutter)));
 }
 .strap.two {
-  left: 86%;
+  left: calc(86% - 0.72 * (var(--edge) - var(--gutter)));
 }
 .title {
   position: absolute;
   z-index: 2;
-  left: calc(var(--gutter) + clamp(0.75rem, 4.5vw, 4.5rem));
+  left: calc(var(--edge) + clamp(0.75rem, 4.5vw, 4.5rem));
   top: calc(2.6rem + clamp(1.25rem, 5vh, 3rem));
   font-size: min(clamp(2.75rem, 1rem + 7.6vw, 7.5rem), 0.46 * var(--window));
   line-height: 0.92;

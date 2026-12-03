@@ -125,6 +125,25 @@ test('on a short laptop or a tablet held sideways, LinkedIn is in the first scre
   }
 });
 
+test('on a wide screen the header, the window and the content share one column', async ({ page }) => {
+  await page.setViewportSize({ width: 2400, height: 900 });
+  await page.goto('/');
+  const edges = async (selector: string): Promise<[number, number]> => {
+    const box = await page.locator(selector).first().boundingBox();
+    return box ? [Math.round(box.x), Math.round(box.x + box.width)] : [Number.NaN, Number.NaN];
+  };
+  const [left, right] = await edges('.work .wrap');
+  expect(right - left).toBeLessThan(2400 / 2 + 200);
+  expect((await edges('.site-header .name'))[0]).toBe(left);
+  const header = await page
+    .locator('.site-header')
+    .evaluate((h) =>
+      Math.round(h.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(h).paddingRight)),
+    );
+  expect(header).toBe(right);
+  expect(await edges('.window')).toEqual([left, right]);
+});
+
 test('the header button pauses every motion, and the pause follows you to the next page', async ({
   page,
 }) => {
