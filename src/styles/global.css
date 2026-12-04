@@ -112,13 +112,12 @@ a {
   text-underline-offset: 0.22em;
   text-decoration-color: var(--denim);
 }
-a:active {
-  text-decoration-color: var(--ink);
-}
 a:not(.drawn):active {
-  background: linear-gradient(transparent 50%, color-mix(in oklab, var(--denim) 40%, transparent) 50%)
-    content-box;
-  box-decoration-break: clone;
+  color: var(--denim);
+  text-decoration-color: currentColor;
+}
+.on-dark a:not(.drawn):active {
+  color: var(--skin);
 }
 a.drawn:active {
   --fill: var(--tan);
