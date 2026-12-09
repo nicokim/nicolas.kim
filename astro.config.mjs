@@ -30,7 +30,7 @@ const LATIN = [
 export default defineConfig({
   site: 'https://nicolas.kim',
   trailingSlash: 'never',
-  build: { format: 'file' },
+  build: { format: 'file', inlineStylesheets: 'always' },
   markdown: { syntaxHighlight: false },
   devToolbar: { enabled: false },
   scopedStyleStrategy: 'class',
