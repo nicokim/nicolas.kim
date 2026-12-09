@@ -43,7 +43,6 @@ export function initRide() {
         button.title = text;
       };
       label();
-      button.hidden = false;
       button.addEventListener('click', () => {
         root.toggleAttribute('data-still');
         try {

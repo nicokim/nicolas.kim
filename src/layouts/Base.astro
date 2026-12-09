@@ -98,7 +98,6 @@ const boils = [
       <button
         class="still"
         type="button"
-        hidden
         data-pause={t.pause}
         data-play={t.play}
         aria-label={t.pause}
@@ -239,8 +238,13 @@ initRide();
 .still:active {
   background: var(--tan);
 }
-.still[hidden] {
+:global(:root:not([data-js])) .still {
   display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .still {
+    display: none;
+  }
 }
 @media (hover: hover) {
   .site-nav a:hover {
